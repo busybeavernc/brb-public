@@ -495,3 +495,15 @@ code.hash { font-size: .78rem; background: none; padding: 0; }
 .promo-see { margin: 26px 0 8px; max-width: 900px; }
 .promo-guide { margin: 0 0 28px; }
 @media (max-width: 860px) { .promo-hero::before { inset: -16px -16px; } }
+
+/* card checkout page */
+.pay .pay-sum { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0 0 18px; background: var(--paper); }
+.pay .pay-sum > div { display: flex; justify-content: space-between; padding: 3px 0; }
+.pay .pay-sum .total { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 8px; }
+.pay .pay-sum .note { margin: 8px 0 0; }
+.pay .card-box { min-height: 90px; margin: 0 0 12px; }
+.pay .consent { display: flex; gap: 10px; align-items: flex-start; font-size: .9rem; margin: 0 0 16px; }
+.pay .consent input { margin-top: 3px; }
+.pay .pay-msg { min-height: 1.4em; margin: 10px 0 0; }
+.pay .pay-msg.bad { color: #a3352b; }
+.pay .warn { background: #f9eeda; padding: 8px 12px; border-radius: 8px; }

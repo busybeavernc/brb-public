@@ -1,0 +1,103 @@
+"""Card checkout on our own page: card saved, subscription made through the API (no checkout order), tax on it."""
+from unittest import mock
+
+from dopplesite import licenses, mailer, square
+
+from .test_site import Base
+
+
+class CardCheckoutTests(Base):
+    extra_env = {'SQUARE_ENVIRONMENT': 'sandbox', 'SQUARE_SANDBOX_ACCESS_TOKEN': 't', 'SQUARE_SANDBOX_LOCATION_ID': 'L1',
+                 'SQUARE_SANDBOX_APPLICATION_ID': 'sandbox-sq0idb-test', 'SQUARE_CHECKOUT': 'card', 'SALES_TAX': 'on'}
+    invoice_status = 'PAID'
+
+    def setUp(self):
+        super().setUp()
+        self.calls = []
+
+        def fake(method, path, body=None):
+            self.calls.append((method, path, body))
+            if path == '/v2/customers/search':
+                return {}
+            if path == '/v2/customers':
+                return {'customer': {'id': 'C1'}}
+            if path == '/v2/cards':
+                return {'card': {'id': 'ccof:1'}}
+            sub = {'id': 'S1', 'status': 'ACTIVE', 'customer_id': 'C1', 'plan_variation_id': 'VAR1',
+                   'charged_through_date': '2027-11-28', 'invoice_ids': ['I1']}
+            if path == '/v2/subscriptions' or path == '/v2/subscriptions/S1':
+                return {'subscription': sub}
+            if path == '/v2/invoices/I1':
+                return {'invoice': {'id': 'I1', 'status': self.invoice_status}}
+            if method == 'POST' and (path.endswith('/cancel') or path.endswith('/disable')):
+                return {}
+            if method == 'GET':
+                return {}
+            raise AssertionError(path)
+        for p in (mock.patch.object(square, 'call', fake),
+                  mock.patch.object(square, '_variation_id_for',
+                                    lambda o: square._remember('VAR1', o, square._spec(o['phases'])) or 'VAR1')):
+            p.start()
+            self.addCleanup(p.stop)
+        self.sign_in_with_hh({'id': 9, 'email': 'buyer@example.com', 'email_verified': True, 'name': 'Bea Buyer'})
+        with self.c.session_transaction() as s:
+            self.csrf = s['csrf']
+
+    def subscribe_form(self, **where):
+        return self.c.post('/license/subscribe', data={'csrf': self.csrf, 'plan': 'annual', **where})
+
+    def pay(self, **extra):
+        return self.c.post('/license/pay', json={'csrf': self.csrf, 'plan': 'annual', 'token': 'cnon:ok',
+                                                 'consent': True, **extra})
+
+    def test_form_goes_to_our_page_with_square_card_fields(self):
+        r = self.subscribe_form(state='NC', zip='27601')
+        self.assertEqual(r.status_code, 303)
+        self.assertIn('/license/pay?plan=annual', r.headers['Location'])
+        page = self.c.get('/license/pay?plan=annual')
+        html = page.get_data(as_text=True)
+        csp = page.headers['Content-Security-Policy']
+        self.assertIn('https://sandbox.web.squarecdn.com', csp)
+        self.assertIn("'nonce-", csp)
+        self.assertNotIn("'unsafe-inline' https://sandbox.web.squarecdn.com/v1", csp)
+        self.assertIn('sandbox.web.squarecdn.com/v1/square.js', html)
+        self.assertIn('Wake County', html)
+        self.assertIn('I authorize Busy Beaver Group LLC', html)
+        self.assertIn('Total today', html)
+
+    def test_nc_buyer_gets_key_with_tax_on_the_subscription(self):
+        self.subscribe_form(state='NC', zip='27601')
+        mailer.sent.clear()
+        r = self.pay()
+        self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
+        self.assertTrue(r.get_json()['key'])
+        sub_body = [b for m, p, b in self.calls if p == '/v2/subscriptions'][0]
+        self.assertEqual(sub_body['tax_percentage'], '7.25')
+        self.assertEqual((sub_body['card_id'], sub_body['customer_id']), ('ccof:1', 'C1'))
+        self.assertNotIn('order_template_id', sub_body)
+        lic = licenses.db().execute('SELECT * FROM licenses WHERE square_subscription_id=?', ('S1',)).fetchone()
+        self.assertEqual(lic['status'], 'active')
+        self.assertEqual(len([m for m in mailer.sent if 'buyer@example.com' in m['to']]), 1)   # one confirmation
+
+    def test_out_of_state_has_no_tax_and_consent_is_required(self):
+        self.subscribe_form(state='VA')
+        self.assertEqual(self.pay(consent=False).status_code, 400)
+        self.assertEqual(self.pay().status_code, 200)
+        self.assertNotIn('tax_percentage', [b for m, p, b in self.calls if p == '/v2/subscriptions'][0])
+
+    def test_declined_first_charge_cancels_and_revokes(self):
+        self.invoice_status = 'FAILED'
+        self.subscribe_form(state='VA')
+        r = self.pay()
+        self.assertEqual(r.status_code, 402)
+        self.assertIn('declined', r.get_json()['error'])
+        self.assertIn(('POST', '/v2/subscriptions/S1/cancel', {}), self.calls)
+        lic = licenses.db().execute('SELECT status FROM licenses WHERE square_subscription_id=?', ('S1',)).fetchone()
+        self.assertEqual(lic['status'], 'revoked')
+
+    def test_switched_off_uses_square_checkout_page(self):
+        with mock.patch.dict('os.environ', {'SQUARE_CHECKOUT': 'link'}):
+            from dopplesite import settings
+            settings._saved['at'] = 0
+            self.assertFalse(square.card_checkout_on())
+            self.assertEqual(self.c.get('/license/pay').status_code, 303)

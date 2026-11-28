@@ -39,6 +39,7 @@ import urllib.error
 import urllib.request
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from urllib.parse import quote
 
 from . import licenses, settings, users
@@ -503,6 +504,159 @@ def checkout(user, return_url, option='annual', device=None, staff=False, where=
 
 
 # ------------------------------------------------------------------ subscriptions -> license keys
+# ------------------------------------------------------------------ card checkout on BRB's own page (Web Payments SDK)
+SDK_HOSTS = {'sandbox': 'https://sandbox.web.squarecdn.com', 'production': 'https://web.squarecdn.com'}
+PCI_HOSTS = {'sandbox': 'https://pci-connect.squareupsandbox.com', 'production': 'https://pci-connect.squareup.com'}
+
+
+def app_id():
+    return _setting('APPLICATION_ID') or ''
+
+
+def card_checkout_on():
+    """Pay on brb.happyhacks.io with Square's card form (Admin > Pricing > Checkout), instead of a Square checkout page.
+    Subscriptions made this way have no checkout order: Square bills each plan phase's own price (a promo ends by
+    itself) and the sales tax rate set on the subscription."""
+    return (str(settings.get('SQUARE_CHECKOUT', '') or '').lower() == 'card') and ready() and bool(app_id())
+
+
+def sdk_script():
+    return SDK_HOSTS[env()] + '/v1/square.js'
+
+
+def csp_for_card_form(nonce):
+    """The page with Square's card fields: scripts only from BRB (with this page's nonce) and Square."""
+    sdk, pci = SDK_HOSTS[env()], PCI_HOSTS[env()]
+    return (f"default-src 'self'; script-src 'self' 'nonce-{nonce}' {sdk} https://js.squareup.com; "
+            f"frame-src {sdk} https://*.squarecdn.com https://*.squareup.com https://*.cardinalcommerce.com; "
+            f"connect-src 'self' {sdk} {pci} https://*.squareup.com https://*.squareupsandbox.com https://*.cardinalcommerce.com; "
+            f"style-src 'self' 'unsafe-inline' {sdk}; img-src 'self' data: https://*.squarecdn.com; "
+            "font-src 'self' https://*.squarecdn.com https://d1g145x70srn7h.cloudfront.net; "
+            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+
+
+def _customer_for(user):
+    """This person's Square customer (found by email, or made)."""
+    found = call('POST', '/v2/customers/search',
+                 {'query': {'filter': {'email_address': {'exact': user['email']}}}, 'limit': 10}).get('customers') or []
+    for c in found:
+        if c.get('reference_id') == str(user['id']):
+            return c['id']
+    if found:
+        return found[0]['id']
+    name = (user.get('name') or '').strip().split(' ', 1)
+    c = call('POST', '/v2/customers', {'idempotency_key': f'brb-user-{user["id"]}', 'email_address': user['email'],
+                                      'reference_id': str(user['id']), 'given_name': name[0][:100] if name[0] else None,
+                                      'family_name': name[1][:100] if len(name) > 1 else None}).get('customer') or {}
+    if not c.get('id'):
+        raise SquareError("Square didn't set up your customer record. Please try again.")
+    return c['id']
+
+
+def pay_quote(option, staff=False, where=None):
+    """What the card page shows and charges: the option, first charge, tax on it, and later price."""
+    from . import salestax
+    o = offers().get(option) or (test_offers().get(option) if staff else None)
+    if o is None:
+        raise SquareError("That option isn't offered. Please reload the page.", 400)
+    rate = (where or {}).get('rate') or 0
+    first = o['first']
+    then = o['phases'][-1][1]
+    return {'option': option, 'offer': o, 'label': o['label'], 'what': _spec_words(_spec(o['phases'])),
+            'first': first, 'tax': salestax.tax_cents(first, rate) if rate else 0, 'rate': rate,
+            'tax_label': (where or {}).get('label') or '', 'then': then,
+            'then_tax': salestax.tax_cents(then, rate) if rate else 0}
+
+
+def subscribe_with_card(user, option, token, verification_token=None, where=None, device=None, staff=False):
+    """Save the card the buyer typed into Square's form on BRB's page and start the subscription with it (Square
+    charges the first period right away). -> the license key"""
+    if not user.get('email'):
+        raise SquareError('Add an email address to your Happy Hacks account first (Square sends receipts there).', 400)
+    if not token:
+        raise SquareError('Your card details didn\'t come through. Please type them again.', 400)
+    q = pay_quote(option, staff, where)
+    o, where = q['offer'], where or {}
+    var_id = _variation_id_for(o)
+    customer = _customer_for(user)
+    cid = 'sq' + uuid.uuid4().hex[:16]
+    card = call('POST', '/v2/cards', {'idempotency_key': f'card-{cid}', 'source_id': token,
+                                      **({'verification_token': verification_token} if verification_token else {}),
+                                      'card': {'customer_id': customer, 'reference_id': str(user['id'])}}).get('card') or {}
+    if not card.get('id'):
+        raise SquareError("Square didn't accept that card. Please check it, or try another.", 402)
+    from . import salestax
+    con = db()
+    con.execute('INSERT INTO square_checkouts (id, env, user_id, email, link_id, url, created_at, price_cents, device_id, '
+                'tax_state, tax_zip, tax_county, tax_pct, tax_cents) VALUES (?,?,?,?,NULL,?,?,?,?,?,?,?,?,?)',
+                (cid, env(), user['id'], user['email'].lower(), 'card', time.time(), o['first'],
+                 device['id'] if device else None, where.get('state', ''), where.get('zip', ''), where.get('county', ''),
+                 str(q['rate'] or ''), q['tax']))
+    con.commit()
+    body = {'idempotency_key': f'sub-{cid}', 'location_id': location(), 'plan_variation_id': var_id,
+            'customer_id': customer, 'card_id': card['id'], 'source': {'name': 'BRB'}}
+    if q['rate']:
+        body['tax_percentage'] = format(Decimal(q['rate']).normalize(), 'f')
+    try:
+        sub = call('POST', '/v2/subscriptions', body).get('subscription') or {}
+        if not sub.get('id'):
+            raise SquareError("Square didn't start the subscription. You haven't been charged; please try again.")
+    except SquareError:
+        con.execute("UPDATE square_checkouts SET status='failed' WHERE id=?", (cid,))
+        con.commit()
+        try:
+            call('POST', f'/v2/cards/{quote(card["id"])}/disable', {})
+        except SquareError:
+            log.exception('disabling card after a failed subscription')
+        raise
+    lic = apply(sub, user, mail=False)   # the key exists before Square's webhook about this subscription arrives
+    paid = _first_invoice(sub)
+    if paid == 'FAILED':
+        try:
+            call('POST', f'/v2/subscriptions/{quote(sub["id"])}/cancel', {})
+            call('POST', f'/v2/cards/{quote(card["id"])}/disable', {})
+        except SquareError:
+            log.exception('cancelling after a declined first charge')
+        if lic:
+            licenses.update(lic['id'], status='revoked')
+        con.execute("UPDATE square_checkouts SET status='failed' WHERE id=?", (cid,))
+        con.commit()
+        raise SquareError('Your bank declined the payment, so nothing was charged. Please try another card.', 402)
+    if lic:
+        lic = licenses.get(lic['id'])
+        _mail_confirmation(lic, user, q['what'], renews=lic.get('renews_at'), device_id=device['id'] if device else None)
+    log.info('card checkout %s: %s, subscription %s, first invoice %s', user.get('email'), _spec(o['phases']),
+             sub['id'], paid)
+    return lic
+
+
+def _first_invoice(sub, wait=12.0):
+    """Wait a little for Square to charge the first invoice. -> 'PAID', 'FAILED' or 'PENDING'."""
+    end = time.time() + wait
+    while True:
+        try:
+            s = call('GET', f'/v2/subscriptions/{quote(sub["id"])}').get('subscription') or sub
+            for iid in (s.get('invoice_ids') or [])[:1]:
+                inv = call('GET', f'/v2/invoices/{quote(iid)}').get('invoice') or {}
+                st = (inv.get('status') or '').upper()
+                if st == 'PAID':
+                    return 'PAID'
+                if st in ('FAILED', 'CANCELED'):
+                    return 'FAILED'
+        except SquareError as e:
+            log.info('first invoice of %s: %s', sub.get('id'), e)
+        if time.time() >= end:
+            return 'PENDING'
+        time.sleep(1.5)
+
+
+def _tax_pct_for(lic):
+    """The sales tax rate a key's buyer gave at checkout (for a replacement subscription)."""
+    row = db().execute("SELECT tax_pct FROM square_checkouts WHERE user_id=? AND status='done' AND tax_pct!='' "
+                       'ORDER BY created_at DESC', (lic.get('user_id') or '',)).fetchone()
+    return row['tax_pct'] if row else ''
+
+
 def _day_end(d):
     """Square dates ('2026-12-01') -> the end of that day (UTC), as a timestamp."""
     try:
@@ -521,7 +675,7 @@ def _expires_for(sub):
     return None
 
 
-def apply(sub, user=None):
+def apply(sub, user=None, mail=True):
     """Make or update the license key for a Square subscription. -> the license, or None if it isn't ours."""
     if not sub.get('id'):
         return None
@@ -571,8 +725,9 @@ def apply(sub, user=None):
     con.commit()
     if not expires and sub.get('charged_through_date'):
         licenses.update(lic['id'], renews_at=_day_end(sub.get('charged_through_date')))
-    _mail_confirmation(licenses.get(lic['id']), user, what, renews=_day_end(sub.get('charged_through_date')),
-                       device_id=ck['device_id'] if ck else None)
+    if mail:
+        _mail_confirmation(licenses.get(lic['id']), user, what, renews=_day_end(sub.get('charged_through_date')),
+                           device_id=ck['device_id'] if ck else None)
     return licenses.get(lic['id'])
 
 
@@ -737,6 +892,7 @@ def replace_subscription(lic, phases, label, reason):
         raise SquareError("We couldn't change this subscription automatically (no card on file in Square). Please contact "
                           "support and we'll set it up for you.", 409)
     var_id = _variation_id_for({'label': label, 'phases': phases})
+    tax = sub.get('tax_percentage') or _tax_pct_for(lic)   # NC buyers keep paying sales tax on the new subscription
     con = db()
     con.execute('INSERT OR REPLACE INTO square_replacements (old_sub_id, new_sub_id, license_id, reason, created_at) '
                 'VALUES (?, NULL, ?, ?, ?)', (sid, lic['id'], reason, time.time()))
@@ -746,7 +902,7 @@ def replace_subscription(lic, phases, label, reason):
         new = call('POST', '/v2/subscriptions', {
             'idempotency_key': f'{reason[:10]}-{sid}', 'location_id': sub.get('location_id') or location(),
             'plan_variation_id': var_id, 'customer_id': sub['customer_id'], 'card_id': sub['card_id'],
-            'start_date': start}).get('subscription') or {}
+            'start_date': start, **({'tax_percentage': tax} if tax else {})}).get('subscription') or {}
         if not new.get('id'):
             raise SquareError("Square didn't start the new subscription.")
     except SquareError:

@@ -15,6 +15,13 @@ log = logging.getLogger('dopplesite')
 ROOT = settings.ROOT
 
 
+def csp_nonce_value():
+    """This response's script nonce (the same one for every inline script on the page)."""
+    if 'csp_nonce' not in g:
+        g.csp_nonce = secrets.token_urlsafe(16)
+    return g.csp_nonce
+
+
 def create_app() -> Flask:
     from . import users   # imported here so `python -m dopplesite.users` runs cleanly
     app = Flask(__name__, static_folder=os.path.join(ROOT, 'static'), static_url_path='/static')
@@ -48,10 +55,7 @@ def create_app() -> Flask:
             session['csrf'] = secrets.token_urlsafe(24)
         return session['csrf']
 
-    def csp_nonce():
-        if 'csp_nonce' not in g:
-            g.csp_nonce = secrets.token_urlsafe(16)
-        return g.csp_nonce
+    csp_nonce = csp_nonce_value
 
     @app.after_request
     def security_headers(resp):

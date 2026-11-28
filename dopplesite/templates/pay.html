@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Subscribe · BRB{% endblock %}
+{% macro money(c) %}${{ '%.2f' % (c / 100) }}{% endmacro %}
+{% set unit = 'year' if 'year' in q.what else 'month' if 'month' in q.what else 'day' %}
+{% block content %}
+<section class="page wrap narrow pay">
+  <h1>BRB Unlimited</h1>
+  <p class="lede">{{ q.label }}: {{ q.what }}.</p>
+
+  <div class="pay-sum">
+    <div><span>Today</span><b>{{ money(q.first) }}</b></div>
+    {% if q.tax %}<div><span>{{ q.tax_label }}</span><b>{{ money(q.tax) }}</b></div>
+    <div class="total"><span>Total today</span><b>{{ money(q.first + q.tax) }}</b></div>{% endif %}
+    <p class="note">Renews automatically at {{ money(q.then) }}{% if q.then_tax %} plus {{ money(q.then_tax) }} tax{% endif %}
+      per {{ unit }} until you cancel.
+      {% if where.state %}Billing location: {{ where.county ~ ' County, ' if where.county }}{{ where.state if where.state != 'XX' else 'outside the US' }}
+      · <a href="/license#pricing">change</a>{% endif %}</p>
+  </div>
+
+  {% if sandbox %}<p class="note warn">Square sandbox: use test card 4111 1111 1111 1111, any future date, any CVV, ZIP 12345. No real money moves.</p>{% endif %}
+
+  <form id="payForm" novalidate>
+    <div id="card" class="card-box" aria-label="Card details"></div>
+    <label class="consent"><input type="checkbox" id="consent" required>
+      <span>I authorize Busy Beaver Group LLC, doing business as Happy Hacks, to charge this card {{ money(q.first + q.tax) }} today and
+        {{ money(q.then + q.then_tax) }} each {{ unit }}
+        after that until I cancel. I can cancel any time on my account page to stop the next renewal. All payments are
+        final: no refunds or partial refunds (see the <a href="/eula" target="_blank" rel="noopener">EULA</a>).</span></label>
+    <button class="btn" type="submit" id="payBtn" disabled>Pay {{ money(q.first + q.tax) }}</button>
+    <p class="pay-msg" id="payMsg" role="alert" aria-live="polite"></p>
+  </form>
+  <p class="note">Your card details go straight to Square, our payment processor: BRB never sees or stores your card number.
+    Square saves the card for the renewals and emails you a receipt for each payment.</p>
+  <p class="note"><a href="/license">Back</a></p>
+</section>
+<script src="{{ sdk }}" nonce="{{ csp_nonce() }}"></script>
+<script nonce="{{ csp_nonce() }}">
+(async () => {
+  const btn = document.getElementById('payBtn'), msg = document.getElementById('payMsg'), form = document.getElementById('payForm');
+  const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };
+  let card, payments;
+  try {
+    payments = window.Square.payments({{ app_id|tojson }}, {{ location_id|tojson }});
+    card = await payments.card();
+    await card.attach('#card');
+    btn.disabled = false;
+  } catch (e) {
+    say("The card form didn't load. Check your connection, turn off any blocker for this page, and reload.", true);
+    return;
+  }
+  const details = {amount: '0.00', currencyCode: 'USD', intent: 'STORE', customerInitiated: true, sellerKeyedIn: false,
+                   billingContact: {countryCode: 'US'}};
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    if (!document.getElementById('consent').checked) { say('Please tick the box to allow the automatic renewals.', true); return; }
+    btn.disabled = true; say('Checking your card…');
+    try {
+      let result, verification = null;
+      try { result = await card.tokenize(details); }          // newer SDK: the bank check runs inside tokenize
+      catch (e) { result = await card.tokenize(); }
+      if (result.status !== 'OK') {
+        const err = (result.errors || [])[0];
+        throw new Error(err && err.message ? err.message : 'Please check your card details.');
+      }
+      if (typeof payments.verifyBuyer === 'function' && !result.details?.verification) {
+        try { verification = (await payments.verifyBuyer(result.token, details)).token; } catch (e) { verification = null; }
+      }
+      say('Starting your subscription… (this can take a few seconds)');
+      const r = await fetch('/license/pay', {method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({csrf: {{ csrf()|tojson }}, plan: {{ q.option|tojson }}, token: result.token,
+                              verification_token: verification, consent: true})});
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. You have not been charged; please try again.');
+      say('Done! Taking you to your key…');
+      location.href = d.next;
+    } catch (e) {
+      say(e.message, true);
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
+{% endblock %}

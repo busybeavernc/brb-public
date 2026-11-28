@@ -9,7 +9,7 @@ import json
 import logging
 import time
 
-from flask import Blueprint, Response, g, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, g, jsonify, make_response, redirect, render_template, request, session, url_for
 
 from . import growth, hhauth, licenses, settings, signing, square
 
@@ -156,12 +156,78 @@ def subscribe():
             return render_template('message.html', title='Where are you?', body=str(e),
                                    action=('Back to checkout', url_for('api.license_page'))), 400
         session['tax_where'] = {k: where[k] for k in ('state', 'zip', 'county')}   # filled in next time
+        if square.card_checkout_on():   # pay on our own page, with Square's card form
+            return redirect(url_for('api.pay_page', plan=option), 303)
         url = square.checkout(g.user, settings.public_url() + url_for('api.subscribe_return'), option=option,
                               device=_linked_device(), staff=staff, where=where)
     except square.SquareError as e:
         return render_template('message.html', title="Couldn't open checkout", body=str(e),
                                action=('Back to your license', url_for('api.license_page'))), e.status
     return redirect(url, 303)
+
+
+def _pay_where():
+    from . import salestax
+    w = session.get('tax_where') or {}
+    return salestax.quote(w.get('state'), w.get('zip'), w.get('county'))
+
+
+def _pay_option():
+    staff = bool(g.user) and g.user.get('role') in ('admin', 'support')
+    plan = request.values.get('plan') or (request.get_json(silent=True) or {}).get('plan')
+    return (plan if plan in ('monthly', 'test_daily', 'test_promo') else 'annual'), staff
+
+
+@bp.get('/license/pay')
+def pay_page():
+    """Card checkout on brb.happyhacks.io: Square's card fields (served by Square, in a frame), our summary."""
+    if not g.user:
+        return redirect(url_for('hh_start', next='/license'), 303)
+    if not square.card_checkout_on():
+        return redirect(url_for('api.license_page'), 303)
+    option, staff = _pay_option()
+    try:
+        where = _pay_where()
+    except ValueError:
+        return redirect(url_for('api.license_page', n='where'), 303)
+    try:
+        q = square.pay_quote(option, staff, where)
+    except square.SquareError as e:
+        return render_template('message.html', title="Couldn't open checkout", body=str(e),
+                               action=('Back to your license', url_for('api.license_page'))), e.status
+    from . import csp_nonce_value
+    nonce = csp_nonce_value()
+    resp = make_response(render_template('pay.html', q=q, where=where, app_id=square.app_id(),
+                                         location_id=square.location(), sdk=square.sdk_script(),
+                                         sandbox=square.env() == 'sandbox'))
+    resp.headers['Content-Security-Policy'] = square.csp_for_card_form(nonce)
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
+@bp.post('/license/pay')
+def pay():
+    if not g.user:
+        return jsonify(error='Please sign in again.'), 401
+    d = request.get_json(silent=True) or {}
+    if not hmac.compare_digest(str(d.get('csrf') or ''), session.get('csrf', '') or '-'):
+        return jsonify(error='This page expired. Please reload it and try again.'), 400
+    if not d.get('consent'):
+        return jsonify(error='Please tick the box to allow the automatic renewals.'), 400
+    if not square.card_checkout_on():
+        return jsonify(error='Card checkout is switched off. Please reload the page.'), 409
+    if _too_many('pay:' + g.user['id'], limit=8):
+        return jsonify(error='Too many tries. Please wait a few minutes.'), 429
+    option, staff = _pay_option()
+    try:
+        where = _pay_where()
+        lic = square.subscribe_with_card(g.user, option, str(d.get('token') or ''), d.get('verification_token') or None,
+                                         where=where, device=_linked_device(), staff=staff)
+    except ValueError as e:
+        return jsonify(error=str(e)), 400
+    except square.SquareError as e:
+        return jsonify(error=str(e)), e.status if 400 <= e.status < 500 else 502
+    return jsonify(ok=True, key=bool(lic), next=url_for('api.license_page', n='thanks'))
 
 
 @bp.get('/license/tax-data')

@@ -396,6 +396,7 @@ def _pricing_json():
         'stay_pct': ('RETENTION_PCT', square.retention_pct()),
         'test_prices': ('TEST_PRICES', square.test_prices_on()),
         'sales_tax': ('SALES_TAX', salestax.enabled()),
+        'card_checkout': ('SQUARE_CHECKOUT', str(settings.get('SQUARE_CHECKOUT', '') or '').lower() == 'card'),
         'nc_rates': ('NC_TAX_RATES', settings.get('NC_TAX_RATES', '') or ''),
     }
     pr = square.pricing()
@@ -403,7 +404,7 @@ def _pricing_json():
             'from_admin': {k: n in saved for k, (n, _v) in fields.items()},
             'promo_active': pr['promo'], 'preview': pr,
             'options': {k: square.describe(o) for k, o in square.offers().items()},
-            'free': licenses.free_words(), 'tax_rates_as_of': salestax.RATES_AS_OF,
+            'free': licenses.free_words(), 'square_env': square.env(), 'tax_rates_as_of': salestax.RATES_AS_OF,
             'sales_by_state': [{**r, 'name': salestax.STATE_NAMES.get(r['state'], 'Not asked')}
                                for r in square.sales_by_state()]}
 
@@ -454,6 +455,10 @@ def pricing_set():
         new['TEST_PRICES'] = 'on' if d.get('test_prices') in (True, 'on', 'true', '1') else 'off'
         from . import salestax
         new['SALES_TAX'] = 'on' if d.get('sales_tax') in (True, 'on', 'true', '1') else 'off'
+        new['SQUARE_CHECKOUT'] = 'card' if d.get('card_checkout') in (True, 'on', 'true', '1') else 'link'
+        if new['SQUARE_CHECKOUT'] == 'card' and not square.app_id():
+            raise ValueError(f'Card checkout needs SQUARE_{square.env().upper()}_APPLICATION_ID in the .env file '
+                             '(Square Developer Dashboard > your app > Credentials).')
         new['NC_TAX_RATES'] = salestax.parse_rates(d.get('nc_rates', ''))
         m = int(new['MONTHLY_PRICE_CENTS'] or square.monthly_cents())
         a = int(new['ANNUAL_PRICE_CENTS'] or square.annual_cents())
