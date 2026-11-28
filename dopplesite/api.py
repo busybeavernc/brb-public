@@ -149,27 +149,14 @@ def subscribe():
     try:
         staff = g.user.get('role') in ('admin', 'support')
         option = request.form.get('plan') if request.form.get('plan') in ('monthly', 'test_daily', 'test_promo') else 'annual'
-        from . import salestax
-        try:
-            where = salestax.quote(request.form.get('state'), request.form.get('zip'), request.form.get('county'))
-        except ValueError as e:
-            return render_template('message.html', title='Where are you?', body=str(e),
-                                   action=('Back to checkout', url_for('api.license_page'))), 400
-        session['tax_where'] = {k: where[k] for k in ('state', 'zip', 'county')}   # filled in next time
         if square.card_checkout_on():   # pay on our own page, with Square's card form
             return redirect(url_for('api.pay_page', plan=option), 303)
         url = square.checkout(g.user, settings.public_url() + url_for('api.subscribe_return'), option=option,
-                              device=_linked_device(), staff=staff, where=where)
+                              device=_linked_device(), staff=staff)
     except square.SquareError as e:
         return render_template('message.html', title="Couldn't open checkout", body=str(e),
                                action=('Back to your license', url_for('api.license_page'))), e.status
     return redirect(url, 303)
-
-
-def _pay_where():
-    from . import salestax
-    w = session.get('tax_where') or {}
-    return salestax.quote(w.get('state'), w.get('zip'), w.get('county'))
 
 
 def _pay_option():
@@ -187,17 +174,17 @@ def pay_page():
         return redirect(url_for('api.license_page'), 303)
     option, staff = _pay_option()
     try:
-        where = _pay_where()
-    except ValueError:
-        return redirect(url_for('api.license_page', n='where'), 303)
-    try:
-        q = square.pay_quote(option, staff, where)
+        q = square.pay_quote(option, staff)
     except square.SquareError as e:
         return render_template('message.html', title="Couldn't open checkout", body=str(e),
                                action=('Back to your license', url_for('api.license_page'))), e.status
     from . import csp_nonce_value
     nonce = csp_nonce_value()
-    resp = make_response(render_template('pay.html', q=q, where=where, app_id=square.app_id(),
+    from . import salestax
+    saved = session.get('billing') or {}
+    resp = make_response(render_template('pay.html', q=q, b=saved, app_id=square.app_id(), tax_on=salestax.enabled(),
+                                         countries=salestax.COUNTRIES, states=salestax.STATES[:-1],
+                                         counties=sorted(salestax.rates()),
                                          location_id=square.location(), sdk=square.sdk_script(),
                                          sandbox=square.env() == 'sandbox'))
     resp.headers['Content-Security-Policy'] = square.csp_for_card_form(nonce)
@@ -219,15 +206,39 @@ def pay():
     if _too_many('pay:' + g.user['id'], limit=8):
         return jsonify(error='Too many tries. Please wait a few minutes.'), 429
     option, staff = _pay_option()
+    from . import salestax
     try:
-        where = _pay_where()
-        lic = square.subscribe_with_card(g.user, option, str(d.get('token') or ''), d.get('verification_token') or None,
-                                         where=where, device=_linked_device(), staff=staff)
+        b, where = salestax.billing(d.get('billing') or {})
     except ValueError as e:
-        return jsonify(error=str(e)), 400
+        return jsonify(error=str(e), field=True), 400
+    session['billing'] = {k: v for k, v in b.items() if k != 'name'}   # filled in next time (not the card name)
+    try:
+        lic = square.subscribe_with_card(g.user, option, str(d.get('token') or ''), d.get('verification_token') or None,
+                                         where=where, device=_linked_device(), staff=staff, billing=b)
     except square.SquareError as e:
         return jsonify(error=str(e)), e.status if 400 <= e.status < 500 else 502
     return jsonify(ok=True, key=bool(lic), next=url_for('api.license_page', n='thanks'))
+
+
+@bp.post('/license/pay/quote')
+def pay_quote():
+    """The payment page's summary for the billing address typed so far (tax and total)."""
+    if not g.user:
+        return jsonify(error='Please sign in again.'), 401
+    from . import salestax
+    d = request.get_json(silent=True) or {}
+    option, staff = _pay_option()
+    country = str(d.get('country') or 'US').upper()
+    try:
+        where = salestax.quote(d.get('state') if country == 'US' else 'XX', d.get('zip'), d.get('county')) \
+            if (country != 'US' or d.get('state')) else None
+        q = square.pay_quote(option, staff, where)
+    except ValueError as e:
+        return jsonify(ok=False, note=str(e))
+    except square.SquareError as e:
+        return jsonify(ok=False, note=str(e))
+    return jsonify(ok=True, first=q['first'], tax=q['tax'], then=q['then'], then_tax=q['then_tax'],
+                   label=q['tax_label'], county=(where or {}).get('county') or '')
 
 
 @bp.get('/license/tax-data')

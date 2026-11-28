@@ -51,7 +51,12 @@ _zips = {}
 
 
 def enabled():
-    return str(settings.get('SALES_TAX', '') or '').lower() in ('1', 'on', 'true', 'yes')
+    """Charging NC tax: switched on, and checkout is on our own page (it asks for the billing address there; Square's
+    checkout page can't add a tax that depends on where the buyer is)."""
+    if str(settings.get('SALES_TAX', '') or '').lower() not in ('1', 'on', 'true', 'yes'):
+        return False
+    from . import square
+    return square.card_checkout_on()
 
 
 def zip_counties():
@@ -109,10 +114,10 @@ def county_for_zip(zipcode):
 def quote(state, zipcode='', county=''):
     """Where the buyer is -> {'state', 'zip', 'county', 'rate' (Decimal percent), 'label'} or raises ValueError."""
     state = str(state or '').strip().upper()
-    if not state and not enabled():   # only needed for tax; the form still asks (for the sales-by-state list)
+    if not state and not enabled():   # only needed for tax
         return {'state': '', 'zip': '', 'county': '', 'rate': Decimal('0'), 'label': ''}
     if state not in STATE_NAMES:
-        raise ValueError('Choose where you live (for sales tax).')
+        raise ValueError('Choose the state of your billing address.')
     zipcode = ''.join(ch for ch in str(zipcode or '') if ch.isdigit())[:5]
     out = {'state': state, 'zip': zipcode, 'county': '', 'rate': Decimal('0'), 'label': ''}
     if state != 'NC' or not enabled():
@@ -134,3 +139,43 @@ def tax_cents(amount_cents, rate):
 def page_data():
     """For the checkout form's script: ZIP -> county, county -> rate."""
     return {'on': enabled(), 'zips': zip_counties() if enabled() else {}, 'rates': rates() if enabled() else {}}
+
+
+COUNTRIES = [('US', 'United States'), ('CA', 'Canada'), ('GB', 'United Kingdom'), ('AU', 'Australia'),
+             ('NZ', 'New Zealand'), ('IE', 'Ireland'), ('DE', 'Germany'), ('FR', 'France'), ('ES', 'Spain'),
+             ('IT', 'Italy'), ('NL', 'Netherlands'), ('BE', 'Belgium'), ('CH', 'Switzerland'), ('AT', 'Austria'),
+             ('SE', 'Sweden'), ('NO', 'Norway'), ('DK', 'Denmark'), ('FI', 'Finland'), ('PT', 'Portugal'),
+             ('PL', 'Poland'), ('MX', 'Mexico'), ('BR', 'Brazil'), ('JP', 'Japan'), ('SG', 'Singapore'),
+             ('IN', 'India'), ('ZA', 'South Africa'), ('PH', 'Philippines'), ('AE', 'United Arab Emirates'),
+             ('IL', 'Israel'), ('KR', 'South Korea')]
+COUNTRY_NAMES = dict(COUNTRIES)
+
+
+def billing(d):
+    """The payment page's contact and billing fields, checked. -> (billing dict, tax quote). Raises ValueError."""
+    def f(k, n=120):
+        return ' '.join(str(d.get(k) or '').split())[:n]
+    b = {'name': f('name', 100), 'address': f('address', 200), 'address2': f('address2', 200), 'city': f('city', 80),
+         'country': f('country', 2).upper() or 'US', 'state': f('state', 2).upper(), 'zip': f('zip', 12),
+         'county': f('county', 40)}
+    if len(b['name']) < 2:
+        raise ValueError('Enter the name on the card.')
+    if b['country'] not in COUNTRY_NAMES:
+        raise ValueError('Choose your country.')
+    if not b['address'] or not b['city']:
+        raise ValueError('Enter your billing address and city.')
+    if b['country'] == 'US':
+        if b['state'] not in STATE_NAMES or b['state'] == 'XX':
+            raise ValueError('Choose the state of your billing address.')
+        z = ''.join(ch for ch in b['zip'] if ch.isdigit())
+        if len(z) not in (5, 9):
+            raise ValueError('Enter a 5-digit ZIP code.')
+        b['zip'] = z[:5]
+        where = quote(b['state'], b['zip'], b['county'])
+    else:
+        b['state'] = b['state'] if b['state'] in STATE_NAMES else ''
+        if not b['zip']:
+            raise ValueError('Enter your postal code.')
+        where = quote('XX')
+    b['county'] = where.get('county') or ''
+    return b, where

@@ -535,8 +535,8 @@ def csp_for_card_form(nonce):
             "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
 
 
-def _customer_for(user):
-    """This person's Square customer (found by email, or made)."""
+def _customer_for(user, name=None, address=None):
+    """This person's Square customer (found by email, or made with the name and billing address they gave)."""
     found = call('POST', '/v2/customers/search',
                  {'query': {'filter': {'email_address': {'exact': user['email']}}}, 'limit': 10}).get('customers') or []
     for c in found:
@@ -544,10 +544,15 @@ def _customer_for(user):
             return c['id']
     if found:
         return found[0]['id']
-    name = (user.get('name') or '').strip().split(' ', 1)
-    c = call('POST', '/v2/customers', {'idempotency_key': f'brb-user-{user["id"]}', 'email_address': user['email'],
-                                      'reference_id': str(user['id']), 'given_name': name[0][:100] if name[0] else None,
-                                      'family_name': name[1][:100] if len(name) > 1 else None}).get('customer') or {}
+    name = (name or user.get('name') or '').strip().split(' ', 1)
+    body = {'idempotency_key': f'brb-user-{user["id"]}', 'email_address': user['email'], 'reference_id': str(user['id'])}
+    if name[0]:
+        body['given_name'] = name[0][:100]
+    if len(name) > 1:
+        body['family_name'] = name[1][:100]
+    if address:
+        body['address'] = address
+    c = call('POST', '/v2/customers', body).get('customer') or {}
     if not c.get('id'):
         raise SquareError("Square didn't set up your customer record. Please try again.")
     return c['id']
@@ -568,7 +573,7 @@ def pay_quote(option, staff=False, where=None):
             'then_tax': salestax.tax_cents(then, rate) if rate else 0}
 
 
-def subscribe_with_card(user, option, token, verification_token=None, where=None, device=None, staff=False):
+def subscribe_with_card(user, option, token, verification_token=None, where=None, device=None, staff=False, billing=None):
     """Save the card the buyer typed into Square's form on BRB's page and start the subscription with it (Square
     charges the first period right away). -> the license key"""
     if not user.get('email'):
@@ -578,11 +583,17 @@ def subscribe_with_card(user, option, token, verification_token=None, where=None
     q = pay_quote(option, staff, where)
     o, where = q['offer'], where or {}
     var_id = _variation_id_for(o)
-    customer = _customer_for(user)
+    b = billing or {}
+    address = {k: v for k, v in {'address_line_1': b.get('address'), 'address_line_2': b.get('address2'),
+                                 'locality': b.get('city'), 'administrative_district_level_1': b.get('state'),
+                                 'postal_code': b.get('zip'), 'country': b.get('country')}.items() if v}
+    customer = _customer_for(user, b.get('name'), address)
     cid = 'sq' + uuid.uuid4().hex[:16]
     card = call('POST', '/v2/cards', {'idempotency_key': f'card-{cid}', 'source_id': token,
                                       **({'verification_token': verification_token} if verification_token else {}),
-                                      'card': {'customer_id': customer, 'reference_id': str(user['id'])}}).get('card') or {}
+                                      'card': {'customer_id': customer, 'reference_id': str(user['id']),
+                                               **({'cardholder_name': b['name']} if b.get('name') else {}),
+                                               **({'billing_address': address} if address else {})}}).get('card') or {}
     if not card.get('id'):
         raise SquareError("Square didn't accept that card. Please check it, or try another.", 402)
     from . import salestax

@@ -43,15 +43,16 @@ class CardCheckoutTests(Base):
         with self.c.session_transaction() as s:
             self.csrf = s['csrf']
 
-    def subscribe_form(self, **where):
-        return self.c.post('/license/subscribe', data={'csrf': self.csrf, 'plan': 'annual', **where})
+    NC = {'name': 'Bea Buyer', 'address': '1 Fayetteville St', 'city': 'Raleigh', 'country': 'US', 'state': 'NC',
+          'zip': '27601'}
+    VA = {**NC, 'state': 'VA', 'zip': '22201', 'city': 'Arlington'}
 
-    def pay(self, **extra):
+    def pay(self, billing=None, **extra):
         return self.c.post('/license/pay', json={'csrf': self.csrf, 'plan': 'annual', 'token': 'cnon:ok',
-                                                 'consent': True, **extra})
+                                                 'consent': True, 'billing': billing or self.VA, **extra})
 
     def test_form_goes_to_our_page_with_square_card_fields(self):
-        r = self.subscribe_form(state='NC', zip='27601')
+        r = self.c.post('/license/subscribe', data={'csrf': self.csrf, 'plan': 'annual'})   # no questions first
         self.assertEqual(r.status_code, 303)
         self.assertIn('/license/pay?plan=annual', r.headers['Location'])
         page = self.c.get('/license/pay?plan=annual')
@@ -61,33 +62,38 @@ class CardCheckoutTests(Base):
         self.assertIn("'nonce-", csp)
         self.assertNotIn("'unsafe-inline' https://sandbox.web.squarecdn.com/v1", csp)
         self.assertIn('sandbox.web.squarecdn.com/v1/square.js', html)
-        self.assertIn('Wake County', html)
+        self.assertIn('Billing address', html)
         self.assertIn('I authorize Busy Beaver Group LLC', html)
-        self.assertIn('Total today', html)
+        self.assertIn('Due today', html)
+        q = self.c.post('/license/pay/quote?plan=annual', json={'country': 'US', 'state': 'NC', 'zip': '27601'}).get_json()
+        self.assertEqual(q['county'], 'Wake')
+        self.assertGreater(q['tax'], 0)
+        self.assertEqual(self.c.post('/license/pay/quote?plan=annual', json={'country': 'GB', 'zip': 'SW1'}).get_json()['tax'], 0)
 
     def test_nc_buyer_gets_key_with_tax_on_the_subscription(self):
-        self.subscribe_form(state='NC', zip='27601')
         mailer.sent.clear()
-        r = self.pay()
+        r = self.pay(self.NC)
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         self.assertTrue(r.get_json()['key'])
         sub_body = [b for m, p, b in self.calls if p == '/v2/subscriptions'][0]
         self.assertEqual(sub_body['tax_percentage'], '7.25')
         self.assertEqual((sub_body['card_id'], sub_body['customer_id']), ('ccof:1', 'C1'))
         self.assertNotIn('order_template_id', sub_body)
+        card_body = [b for m, p, b in self.calls if p == '/v2/cards'][0]['card']
+        self.assertEqual(card_body['cardholder_name'], 'Bea Buyer')
+        self.assertEqual(card_body['billing_address']['postal_code'], '27601')
         lic = licenses.db().execute('SELECT * FROM licenses WHERE square_subscription_id=?', ('S1',)).fetchone()
         self.assertEqual(lic['status'], 'active')
         self.assertEqual(len([m for m in mailer.sent if 'buyer@example.com' in m['to']]), 1)   # one confirmation
 
     def test_out_of_state_has_no_tax_and_consent_is_required(self):
-        self.subscribe_form(state='VA')
         self.assertEqual(self.pay(consent=False).status_code, 400)
+        self.assertEqual(self.pay({**self.VA, 'address': ''}).status_code, 400)
         self.assertEqual(self.pay().status_code, 200)
         self.assertNotIn('tax_percentage', [b for m, p, b in self.calls if p == '/v2/subscriptions'][0])
 
     def test_declined_first_charge_cancels_and_revokes(self):
         self.invoice_status = 'FAILED'
-        self.subscribe_form(state='VA')
         r = self.pay()
         self.assertEqual(r.status_code, 402)
         self.assertIn('declined', r.get_json()['error'])

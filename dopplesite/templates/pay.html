@@ -1,58 +1,164 @@
 {% extends "base.html" %}
-{% block title %}Subscribe · BRB{% endblock %}
+{% block title %}Checkout · BRB{% endblock %}
 {% macro money(c) %}${{ '%.2f' % (c / 100) }}{% endmacro %}
 {% set unit = 'year' if 'year' in q.what else 'month' if 'month' in q.what else 'day' %}
 {% block content %}
-<section class="page wrap narrow pay">
-  <h1>BRB Unlimited</h1>
-  <p class="lede">{{ q.label }}: {{ q.what }}.</p>
+<section class="wrap checkout">
+  <a class="co-back" href="/license">&larr; Back</a>
+  <div class="co-grid">
+    <form id="payForm" class="co-form" novalidate autocomplete="on">
+      <h1>Checkout</h1>
+      {% if sandbox %}<p class="co-sandbox">Square sandbox: test card 4111 1111 1111 1111, any future date, any CVV. No real money moves.</p>{% endif %}
 
-  <div class="pay-sum">
-    <div><span>Today</span><b>{{ money(q.first) }}</b></div>
-    {% if q.tax %}<div><span>{{ q.tax_label }}</span><b>{{ money(q.tax) }}</b></div>
-    <div class="total"><span>Total today</span><b>{{ money(q.first + q.tax) }}</b></div>{% endif %}
-    <p class="note">Renews automatically at {{ money(q.then) }}{% if q.then_tax %} plus {{ money(q.then_tax) }} tax{% endif %}
-      per {{ unit }} until you cancel.
-      {% if where.state %}Billing location: {{ where.county ~ ' County, ' if where.county }}{{ where.state if where.state != 'XX' else 'outside the US' }}
-      · <a href="/license#pricing">change</a>{% endif %}</p>
+      <fieldset class="co-step">
+        <legend><span class="n">1</span>Contact</legend>
+        <label class="fld"><span>Email</span>
+          <input type="email" value="{{ user.email }}" readonly aria-readonly="true">
+          <small>Receipts and your license key go here.</small></label>
+      </fieldset>
+
+      <fieldset class="co-step">
+        <legend><span class="n">2</span>Billing address</legend>
+        <label class="fld"><span>Name on card</span>
+          <input name="name" autocomplete="cc-name" required value="{{ user.name or '' }}"></label>
+        <label class="fld"><span>Country</span>
+          <select name="country" autocomplete="country" data-country>
+            {% for code, name in countries %}<option value="{{ code }}"{% if (b.country or 'US') == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+          </select></label>
+        <label class="fld"><span>Address</span>
+          <input name="address" autocomplete="address-line1" required value="{{ b.address or '' }}"></label>
+        <label class="fld"><span>Apartment, suite <i>(optional)</i></span>
+          <input name="address2" autocomplete="address-line2" value="{{ b.address2 or '' }}"></label>
+        <div class="co-row three">
+          <label class="fld"><span>City</span><input name="city" autocomplete="address-level2" required value="{{ b.city or '' }}"></label>
+          <label class="fld us-only"><span>State</span>
+            <select name="state" autocomplete="address-level1" data-state>
+              <option value="">Choose…</option>
+              {% for code, name in states %}<option value="{{ code }}"{% if b.state == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select></label>
+          <label class="fld"><span data-zip-label>ZIP code</span>
+            <input name="zip" autocomplete="postal-code" required value="{{ b.zip or '' }}"></label>
+        </div>
+        {% if tax_on %}
+        <label class="fld nc-only" hidden><span>County <i>(sets your sales tax)</i></span>
+          <select name="county" data-county>
+            <option value="">From your ZIP code</option>
+            {% for c in counties %}<option{% if b.county == c %} selected{% endif %}>{{ c }}</option>{% endfor %}
+          </select></label>
+        {% endif %}
+      </fieldset>
+
+      <fieldset class="co-step">
+        <legend><span class="n">3</span>Payment</legend>
+        <div id="card" class="co-card" aria-label="Card details"><p class="co-loading">Loading secure card form…</p></div>
+        <p class="co-secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1zm2 0h6V7a3 3 0 0 0-6 0v3z"/></svg>
+          Card details go straight to Square, our payment processor. BRB never sees or stores your card number.</p>
+      </fieldset>
+
+      <label class="co-consent"><input type="checkbox" id="consent" required>
+        <span>I authorize Busy Beaver Group LLC, doing business as Happy Hacks, to charge this card
+          <b data-today>{{ money(q.first) }}</b> today and <b data-renew>{{ money(q.then) }}</b> each {{ unit }} after that
+          until I cancel. I can cancel any time on my account page to stop the next renewal. All payments are final:
+          no refunds or partial refunds (<a href="/eula" target="_blank" rel="noopener">EULA</a>).</span></label>
+
+      <button class="btn co-pay" type="submit" id="payBtn" disabled>Pay <span data-today>{{ money(q.first) }}</span></button>
+      <p class="co-msg" id="payMsg" role="alert" aria-live="polite"></p>
+    </form>
+
+    <aside class="co-summary" aria-label="Order summary">
+      <div class="co-sum-card">
+        <div class="co-plan">
+          <img src="{{ asset('img/icon.png') }}" alt="" width="48" height="48">
+          <div><b>BRB Unlimited</b><span>{{ q.label }}</span></div>
+        </div>
+        <p class="co-what">{{ q.what }}</p>
+        <dl class="co-lines">
+          <div><dt>Subtotal</dt><dd>{{ money(q.first) }}</dd></div>
+          <div><dt data-tax-label>Sales tax</dt><dd data-tax>{{ 'From your address' if tax_on else '$0.00' }}</dd></div>
+          <div class="total"><dt>Due today</dt><dd data-today>{{ money(q.first) }}</dd></div>
+        </dl>
+        <p class="co-renew">Then <b data-renew>{{ money(q.then) }}</b><span data-renew-tax hidden> incl. tax</span> per {{ unit }}, renewing automatically. Cancel any time.</p>
+        <ul class="co-perks">
+          <li>Unlimited LOOP time</li><li>All updates included</li><li>Move your key to a new computer yourself</li>
+        </ul>
+      </div>
+    </aside>
   </div>
-
-  {% if sandbox %}<p class="note warn">Square sandbox: use test card 4111 1111 1111 1111, any future date, any CVV, ZIP 12345. No real money moves.</p>{% endif %}
-
-  <form id="payForm" novalidate>
-    <div id="card" class="card-box" aria-label="Card details"></div>
-    <label class="consent"><input type="checkbox" id="consent" required>
-      <span>I authorize Busy Beaver Group LLC, doing business as Happy Hacks, to charge this card {{ money(q.first + q.tax) }} today and
-        {{ money(q.then + q.then_tax) }} each {{ unit }}
-        after that until I cancel. I can cancel any time on my account page to stop the next renewal. All payments are
-        final: no refunds or partial refunds (see the <a href="/eula" target="_blank" rel="noopener">EULA</a>).</span></label>
-    <button class="btn" type="submit" id="payBtn" disabled>Pay {{ money(q.first + q.tax) }}</button>
-    <p class="pay-msg" id="payMsg" role="alert" aria-live="polite"></p>
-  </form>
-  <p class="note">Your card details go straight to Square, our payment processor: BRB never sees or stores your card number.
-    Square saves the card for the renewals and emails you a receipt for each payment.</p>
-  <p class="note"><a href="/license">Back</a></p>
 </section>
 <script src="{{ sdk }}" nonce="{{ csp_nonce() }}"></script>
 <script nonce="{{ csp_nonce() }}">
 (async () => {
-  const btn = document.getElementById('payBtn'), msg = document.getElementById('payMsg'), form = document.getElementById('payForm');
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const form = $('#payForm'), btn = $('#payBtn'), msg = $('#payMsg'), plan = {{ q.option|tojson }}, csrf = {{ csrf()|tojson }};
+  const taxOn = {{ tax_on|tojson }};
+  const usd = c => '$' + (c / 100).toFixed(2);
   const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('bad', !!bad); };
+  const val = n => (form.elements[n] ? form.elements[n].value.trim() : '');
+  const fields = () => ({country: val('country'), state: val('state'), zip: val('zip'), county: val('county')});
+
+  // billing address -> which fields show, the tax and the totals
+  let timer = null;
+  const refresh = () => {
+    const us = val('country') === 'US';
+    $$('.us-only').forEach(el => { el.hidden = !us; });
+    $('[data-zip-label]').textContent = us ? 'ZIP code' : 'Postal code';
+    const nc = $('.nc-only');
+    if (nc) nc.hidden = !(us && val('state') === 'NC');
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      try {
+        const r = await fetch('/license/pay/quote?plan=' + encodeURIComponent(plan), {method: 'POST',
+          headers: {'Content-Type': 'application/json'}, body: JSON.stringify(fields())});
+        const d = await r.json();
+        if (!d.ok) return;
+        const pending = taxOn && us && (!val('state') || (val('state') === 'NC' && val('zip').length < 5));
+        $('[data-tax]').textContent = d.tax ? usd(d.tax) : (pending ? 'From your address' : '$0.00');
+        $('[data-tax-label]').textContent = d.tax ? d.label : 'Sales tax';
+        $$('[data-today]').forEach(el => { el.textContent = usd(d.first + d.tax); });
+        $$('[data-renew]').forEach(el => { el.textContent = usd(d.then + d.then_tax); });
+        $('[data-renew-tax]').hidden = !d.then_tax;
+        const county = $('[data-county]');
+        if (county) county.options[0].textContent = d.county ? `${d.county} (from your ZIP code)` : 'From your ZIP code';
+      } catch (e) { /* the server works it out again when paying */ }
+    }, 250);
+  };
+  form.addEventListener('input', refresh);
+  refresh();
+
+  // Square's card form (in Square's own frame)
   let card, payments;
   try {
     payments = window.Square.payments({{ app_id|tojson }}, {{ location_id|tojson }});
-    card = await payments.card();
+    card = await payments.card({style: {
+      '.input-container': {borderColor: '#D8D1C5', borderRadius: '10px'},
+      '.input-container.is-focus': {borderColor: '#244B4B'},
+      '.message-text': {color: '#6B807C'}, '.message-icon': {color: '#6B807C'},
+      input: {fontSize: '16px', color: '#244B4B'}, 'input::placeholder': {color: '#9AA9A6'}}});
+    $('.co-loading') && $('.co-loading').remove();
     await card.attach('#card');
     btn.disabled = false;
   } catch (e) {
+    $('.co-loading') && $('.co-loading').remove();
     say("The card form didn't load. Check your connection, turn off any blocker for this page, and reload.", true);
     return;
   }
-  const details = {amount: '0.00', currencyCode: 'USD', intent: 'STORE', customerInitiated: true, sellerKeyedIn: false,
-                   billingContact: {countryCode: 'US'}};
+
   form.addEventListener('submit', async ev => {
     ev.preventDefault();
-    if (!document.getElementById('consent').checked) { say('Please tick the box to allow the automatic renewals.', true); return; }
+    for (const el of form.querySelectorAll('input[required], select[required]')) {
+      if (el.type === 'checkbox' || el.closest('[hidden]') || el.value.trim()) continue;
+      el.focus();
+      say('Please fill in ' + el.closest('label').querySelector('span').textContent.trim().toLowerCase() + '.', true);
+      return;
+    }
+    if (val('country') === 'US' && !val('state')) { form.elements.state.focus(); say('Please choose your state.', true); return; }
+    if (!$('#consent').checked) { say('Please tick the box to allow the automatic renewals.', true); return; }
+    const name = val('name').split(' ');
+    const contact = {givenName: name[0], familyName: name.slice(1).join(' '), email: {{ (user.email or '')|tojson }},
+                     addressLines: [val('address'), val('address2')].filter(Boolean), city: val('city'),
+                     state: val('country') === 'US' ? val('state') : '', postalCode: val('zip'), countryCode: val('country')};
+    const details = {amount: '0.00', currencyCode: 'USD', intent: 'STORE', customerInitiated: true, sellerKeyedIn: false,
+                     billingContact: contact};
     btn.disabled = true; say('Checking your card…');
     try {
       let result, verification = null;
@@ -62,13 +168,13 @@
         const err = (result.errors || [])[0];
         throw new Error(err && err.message ? err.message : 'Please check your card details.');
       }
-      if (typeof payments.verifyBuyer === 'function' && !result.details?.verification) {
+      if (typeof payments.verifyBuyer === 'function' && !(result.details && result.details.verification)) {
         try { verification = (await payments.verifyBuyer(result.token, details)).token; } catch (e) { verification = null; }
       }
-      say('Starting your subscription… (this can take a few seconds)');
+      say('Starting your subscription… this can take a few seconds.');
       const r = await fetch('/license/pay', {method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({csrf: {{ csrf()|tojson }}, plan: {{ q.option|tojson }}, token: result.token,
-                              verification_token: verification, consent: true})});
+        body: JSON.stringify({csrf, plan, token: result.token, verification_token: verification, consent: true,
+          billing: {name: val('name'), address: val('address'), address2: val('address2'), city: val('city'), ...fields()}})});
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.error || 'Something went wrong. You have not been charged; please try again.');
       say('Done! Taking you to your key…');
