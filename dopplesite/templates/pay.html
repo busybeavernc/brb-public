@@ -157,13 +157,15 @@
     const contact = {givenName: name[0], familyName: name.slice(1).join(' '), email: {{ (user.email or '')|tojson }},
                      addressLines: [val('address'), val('address2')].filter(Boolean), city: val('city'),
                      state: val('country') === 'US' ? val('state') : '', postalCode: val('zip'), countryCode: val('country')};
-    const details = {amount: '0.00', currencyCode: 'USD', intent: 'STORE', customerInitiated: true, sellerKeyedIn: false,
-                     billingContact: contact};
+    // saving a card for the renewals (intent STORE): Square takes no amount here
+    const details = {intent: 'STORE', customerInitiated: true, sellerKeyedIn: false, billingContact: contact};
     btn.disabled = true; say('Checking your card…');
     try {
       let result, verification = null;
       try { result = await card.tokenize(details); }          // newer SDK: the bank check runs inside tokenize
-      catch (e) { result = await card.tokenize(); }
+      catch (e) { result = null; }
+      const fieldError = r => (r.errors || []).some(e => e.type === 'VALIDATION_ERROR' || e.field);
+      if (!result || (result.status !== 'OK' && !fieldError(result))) result = await card.tokenize();   // older SDK
       if (result.status !== 'OK') {
         const err = (result.errors || [])[0];
         throw new Error(err && err.message ? err.message : 'Please check your card details.');
