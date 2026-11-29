@@ -25,8 +25,10 @@
           <select name="country" autocomplete="country" data-country>
             {% for code, name in countries %}<option value="{{ code }}"{% if (b.country or 'US') == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
           </select></label>
-        <label class="fld"><span>Address</span>
-          <input name="address" autocomplete="address-line1" required value="{{ b.address or '' }}"></label>
+        <div class="fld co-addr"><label for="coAddress"><span>Address</span></label>
+          <input id="coAddress" name="address" autocomplete="address-line1" required value="{{ b.address or '' }}"
+                 role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="coSuggest">
+          <ul id="coSuggest" class="co-suggest" role="listbox" hidden></ul></div>
         <label class="fld"><span>Apartment, suite <i>(optional)</i></span>
           <input name="address2" autocomplete="address-line2" value="{{ b.address2 or '' }}"></label>
         <div class="co-row three">
@@ -86,6 +88,83 @@
   </div>
 </section>
 <script src="{{ sdk }}" nonce="{{ csp_nonce() }}"></script>
+{% if google_key %}
+<script nonce="{{ csp_nonce() }}">
+// Google address suggestions (Places Autocomplete, new): our own list under the Address field.
+window.brbPlaces = async () => {
+  const input = document.getElementById('coAddress'), list = document.getElementById('coSuggest'), form = document.getElementById('payForm');
+  let lib, token, items = [], active = -1, timer = null, seq = 0;
+  try { lib = await google.maps.importLibrary('places'); token = new lib.AutocompleteSessionToken(); } catch (e) { return; }
+  const close = () => { list.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; };
+  const mark = i => { active = i; [...list.querySelectorAll('li[role=option]')].forEach((li, n) => li.classList.toggle('on', n === i)); };
+  const set = (name, v) => { const el = form.elements[name]; if (el && v != null) { el.value = v; } };
+  const pick = async i => {
+    const s = items[i]; if (!s) return;
+    close();
+    try {
+      const place = s.placePrediction.toPlace();
+      await place.fetchFields({fields: ['addressComponents']});
+      const c = {};
+      (place.addressComponents || []).forEach(a => (a.types || []).forEach(t => { c[t] = c[t] || a; }));
+      const g = (t, short) => c[t] ? (short ? c[t].shortText : c[t].longText) : '';
+      set('address', [g('street_number'), g('route')].filter(Boolean).join(' ') || s.placePrediction.mainText.text);
+      if (g('subpremise')) set('address2', g('subpremise'));
+      const country = g('country', true);
+      if (country && [...form.elements.country.options].some(o => o.value === country)) set('country', country);
+      set('city', g('locality') || g('postal_town') || g('sublocality') || g('administrative_area_level_3'));
+      if (country === 'US' || !country) set('state', g('administrative_area_level_1', true));
+      set('zip', g('postal_code'));
+      if (form.elements.county) form.elements.county.value = '';
+    } catch (e) { /* keep what they typed */ }
+    token = new lib.AutocompleteSessionToken();     // the session ends with the details request
+    form.dispatchEvent(new Event('input', {bubbles: true}));   // tax and totals
+    (form.elements.address2 || input).focus();
+  };
+  const show = () => {
+    list.innerHTML = '';
+    items.forEach((s, i) => {
+      const p = s.placePrediction, li = document.createElement('li');
+      li.setAttribute('role', 'option'); li.id = 'coSug' + i;
+      const main = document.createElement('b'); main.textContent = p.mainText ? p.mainText.text : p.text.text;
+      const sub = document.createElement('span'); sub.textContent = p.secondaryText ? p.secondaryText.text : '';
+      li.append(main, sub);
+      li.addEventListener('mousedown', ev => { ev.preventDefault(); pick(i); });
+      li.addEventListener('mousemove', () => mark(i));
+      list.append(li);
+    });
+    const by = document.createElement('li'); by.className = 'by'; by.textContent = 'Powered by Google';
+    list.append(by);
+    list.hidden = !items.length; input.setAttribute('aria-expanded', String(!!items.length)); active = -1;
+  };
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = input.value.trim();
+    if (q.length < 3) { items = []; close(); return; }
+    timer = setTimeout(async () => {
+      const mine = ++seq;
+      try {
+        const region = (form.elements.country.value || 'US').toLowerCase();
+        const r = await lib.AutocompleteSuggestion.fetchAutocompleteSuggestions({input: q, sessionToken: token,
+          includedRegionCodes: [region]});
+        if (mine !== seq) return;
+        items = (r.suggestions || []).filter(s => s.placePrediction).slice(0, 5);
+        show();
+      } catch (e) { items = []; close(); }
+    }, 220);
+  });
+  input.addEventListener('keydown', ev => {
+    if (list.hidden) return;
+    const n = items.length;
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); mark((active + 1) % n); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); mark((active - 1 + n) % n); }
+    else if (ev.key === 'Enter' && active >= 0) { ev.preventDefault(); pick(active); }
+    else if (ev.key === 'Escape') { close(); }
+  });
+  input.addEventListener('blur', () => setTimeout(close, 150));
+};
+</script>
+<script async nonce="{{ csp_nonce() }}" src="https://maps.googleapis.com/maps/api/js?key={{ google_key|urlencode }}&loading=async&libraries=places&callback=brbPlaces"></script>
+{% endif %}
 <script nonce="{{ csp_nonce() }}">
 (async () => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -148,7 +227,7 @@
     for (const el of form.querySelectorAll('input[required], select[required]')) {
       if (el.type === 'checkbox' || el.closest('[hidden]') || el.value.trim()) continue;
       el.focus();
-      say('Please fill in ' + el.closest('label').querySelector('span').textContent.trim().toLowerCase() + '.', true);
+      say('Please fill in ' + el.closest('.fld').querySelector('span').textContent.trim().toLowerCase() + '.', true);
       return;
     }
     if (val('country') === 'US' && !val('state')) { form.elements.state.focus(); say('Please choose your state.', true); return; }

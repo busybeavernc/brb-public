@@ -194,7 +194,7 @@ def pay_page():
                                          countries=salestax.COUNTRIES, states=salestax.STATES[:-1],
                                          counties=sorted(salestax.rates()),
                                          location_id=square.location(), sdk=square.sdk_script(),
-                                         sandbox=square.env() == 'sandbox'))
+                                         sandbox=square.env() == 'sandbox', google_key=square.google_key()))
     resp.headers['Content-Security-Policy'] = square.csp_for_card_form(nonce)
     resp.headers['Cache-Control'] = 'no-store'
     return resp

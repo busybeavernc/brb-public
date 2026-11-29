@@ -107,3 +107,23 @@ class CardCheckoutTests(Base):
             settings._saved['at'] = 0
             self.assertFalse(square.card_checkout_on())
             self.assertEqual(self.c.get('/license/pay').status_code, 303)
+
+
+class GoogleAddressTests(CardCheckoutTests):
+    extra_env = {**CardCheckoutTests.extra_env, 'GOOGLE_MAPS_KEY': 'AIza-test'}
+
+    def test_suggestions_load_only_with_a_key(self):
+        page = self.c.get('/license/pay?plan=annual')
+        html, csp = page.get_data(as_text=True), page.headers['Content-Security-Policy']
+        self.assertIn('maps.googleapis.com/maps/api/js?key=AIza-test', html)
+        self.assertIn('Powered by Google', html)
+        self.assertIn('https://places.googleapis.com', csp)
+        self.assertIn('https://maps.googleapis.com', csp.split('script-src')[1].split(';')[0])
+
+    def test_no_key_no_google(self):
+        with mock.patch.dict('os.environ', {'GOOGLE_MAPS_KEY': ''}):
+            from dopplesite import settings
+            settings._saved['at'] = 0
+            page = self.c.get('/license/pay?plan=annual')
+            self.assertNotIn('maps.googleapis.com', page.get_data(as_text=True))
+            self.assertNotIn('google', page.headers['Content-Security-Policy'])

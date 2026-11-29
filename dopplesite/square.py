@@ -524,13 +524,24 @@ def sdk_script():
     return SDK_HOSTS[env()] + '/v1/square.js'
 
 
+def google_key():
+    """Browser key for Google address suggestions on the checkout page (GOOGLE_MAPS_KEY; none = no suggestions)."""
+    return (settings.get('GOOGLE_MAPS_KEY', '') or '').strip()
+
+
 def csp_for_card_form(nonce):
-    """The page with Square's card fields: scripts only from BRB (with this page's nonce) and Square."""
+    """The page with Square's card fields: scripts only from BRB (with this page's nonce), Square and, for address
+    suggestions, Google Maps."""
     sdk, pci = SDK_HOSTS[env()], PCI_HOSTS[env()]
-    return (f"default-src 'self'; script-src 'self' 'nonce-{nonce}' {sdk} https://js.squareup.com; "
+    g_script = g_connect = g_img = ''
+    if google_key():
+        g_script = ' https://maps.googleapis.com https://maps.gstatic.com'
+        g_connect = ' https://places.googleapis.com https://maps.googleapis.com'
+        g_img = ' https://maps.gstatic.com https://maps.googleapis.com'
+    return (f"default-src 'self'; script-src 'self' 'nonce-{nonce}' {sdk} https://js.squareup.com{g_script}; "
             f"frame-src {sdk} https://*.squarecdn.com https://*.squareup.com https://*.cardinalcommerce.com; "
-            f"connect-src 'self' {sdk} {pci} https://*.squareup.com https://*.squareupsandbox.com https://*.cardinalcommerce.com; "
-            f"style-src 'self' 'unsafe-inline' {sdk}; img-src 'self' data: https://*.squarecdn.com; "
+            f"connect-src 'self' {sdk} {pci} https://*.squareup.com https://*.squareupsandbox.com https://*.cardinalcommerce.com{g_connect}; "
+            f"style-src 'self' 'unsafe-inline' {sdk}; img-src 'self' data: https://*.squarecdn.com{g_img}; "
             "font-src 'self' https://*.squarecdn.com https://d1g145x70srn7h.cloudfront.net; "
             "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
 
