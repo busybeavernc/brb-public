@@ -127,3 +127,16 @@ class GoogleAddressTests(CardCheckoutTests):
             page = self.c.get('/license/pay?plan=annual')
             self.assertNotIn('maps.googleapis.com', page.get_data(as_text=True))
             self.assertNotIn('google', page.headers['Content-Security-Policy'])
+
+
+class DiscountTests(CardCheckoutTests):
+    extra_env = {**CardCheckoutTests.extra_env, 'PROMO_ENDS': '2099-12-31', 'PROMO_NAME': 'Holiday special'}
+
+    def test_special_shows_as_a_discount_line(self):
+        html = self.c.get('/license/pay?plan=annual').get_data(as_text=True)
+        self.assertIn('Holiday special', html)
+        self.assertIn('&minus;$24.00', html)
+        self.assertIn('first year only', html)
+        self.assertIn('$83.88', html)
+        monthly = self.c.get('/license/pay?plan=monthly').get_data(as_text=True)
+        self.assertNotIn('&minus;', monthly)

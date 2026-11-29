@@ -75,6 +75,11 @@
         </div>
         <p class="co-what">{{ q.what }}</p>
         <dl class="co-lines">
+          {% if q.discount %}
+          <div><dt>{{ 'Annual' if unit == 'year' else 'Monthly' if unit == 'month' else 'Daily' }} plan</dt><dd>{{ money(q.regular) }}</dd></div>
+          <div class="disc"><dt>{{ q.discount_label }}{% if q.offer.phases|length > 1 and q.offer.phases[0][2] == 1 %}
+            <small>first {{ unit }} only</small>{% endif %}</dt><dd>&minus;{{ money(q.discount) }}</dd></div>
+          {% endif %}
           <div><dt>Subtotal</dt><dd>{{ money(q.first) }}</dd></div>
           <div><dt data-tax-label>Sales tax</dt><dd data-tax>{{ 'From your address' if tax_on else '$0.00' }}</dd></div>
           <div class="total"><dt>Due today</dt><dd data-today>{{ money(q.first) }}</dd></div>

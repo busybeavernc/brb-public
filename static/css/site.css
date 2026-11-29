@@ -565,3 +565,5 @@ code.hash { font-size: .78rem; background: none; padding: 0; }
 .co-suggest li[role=option] span { font-size: .82rem; color: var(--muted); }
 .co-suggest li.on { background: var(--euca-soft); }
 .co-suggest li.by { padding: 6px 14px 8px; text-align: right; font-size: .72rem; color: var(--muted); border-top: 1px solid var(--line); }
+.co-lines .disc dt, .co-lines .disc dd { color: var(--apricot); font-weight: 600; }
+.co-lines .disc small { display: block; font-weight: 400; font-size: .78rem; color: var(--euca-soft); }

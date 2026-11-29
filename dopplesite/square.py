@@ -578,7 +578,11 @@ def pay_quote(option, staff=False, where=None):
     rate = (where or {}).get('rate') or 0
     first = o['first']
     then = o['phases'][-1][1]
+    discount = max(0, then - first)   # a special: the first period below the regular price
     return {'option': option, 'offer': o, 'label': o['label'], 'what': _spec_words(_spec(o['phases'])),
+            'regular': then, 'discount': discount,
+            'discount_label': (promo_name() if o.get('promo') else 'Test discount' if o.get('test') else 'Discount')
+            if discount else '',
             'first': first, 'tax': salestax.tax_cents(first, rate) if rate else 0, 'rate': rate,
             'tax_label': (where or {}).get('label') or '', 'then': then,
             'then_tax': salestax.tax_cents(then, rate) if rate else 0}
