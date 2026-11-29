@@ -64,6 +64,13 @@
         <pre id="crashDetail" class="hint" style="display:none;white-space:pre-wrap;max-height:24em;overflow:auto"></pre>
         <p class="hint">Only from people who turned on <i>Send crash reports</i> in BRB (or said yes after a crash). User names are taken out of file paths.</p>
       </div>
+      <div class="admin-card" id="betacard">
+        <div class="admin-card-head"><h2>Beta features</h2><span class="sp"></span><span class="hint" id="betaMsg"></span></div>
+        <label class="check"><input type="checkbox" id="betaFace"> Face guide</label>
+        <label class="check"><input type="checkbox" id="betaNames"> Name alerts</label>
+        <p class="hint">Shown in BRB with a BETA tag and a feedback link. Untick one to hide it for everyone: each copy of BRB
+          picks this up at its next license check (within about 5 minutes). Feedback arrives in Support as "Beta feature feedback".</p>
+      </div>
       <div class="admin-card" id="cancelcard">
         <div class="admin-card-head"><h2>Why people cancel</h2><span class="sp"></span><span class="hint" id="cancelSum"></span></div>
         <div id="cancelCounts" class="chips"></div>
@@ -453,6 +460,15 @@
   loadPricing().catch(e => { $('#priceNow').textContent = e.message; });
   loadCancellations().catch(e => { $('#cancelSum').textContent = e.message; });
   loadFunnel().catch(e => { $('#funnelNote').textContent = e.message; });
+  const showBeta = b => { $('#betaFace').checked = !!b.face_guide; $('#betaNames').checked = !!b.name_alerts; };
+  api('/admin/api/beta').then(showBeta).catch(e => { $('#betaMsg').textContent = e.message; });
+  ['#betaFace', '#betaNames'].forEach(id => $(id).addEventListener('change', async () => {
+    $('#betaMsg').textContent = 'Saving…';
+    try {
+      showBeta(await post('/admin/api/beta', {face_guide: $('#betaFace').checked, name_alerts: $('#betaNames').checked}));
+      $('#betaMsg').textContent = 'Saved';
+    } catch (e) { $('#betaMsg').textContent = e.message; }
+  }));
   loadCrashes().catch(e => { $('#crashSum').textContent = e.message; });
   loadSquare().catch(e => { $('#sqInfo').innerHTML = `<p class="msg err">${esc(e.message)}</p>`; });
 

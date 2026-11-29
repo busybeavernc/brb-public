@@ -126,7 +126,9 @@ Press **Continue** (or **R** again). BRB then waits while you get comfortable: w
 
 The app finds the frame in the final seconds that best matches the first, ends the loop there, and adds a few motion-matched bridge frames if needed, so the restart is invisible. The loop starts at its first frame the first time you cut to it, then keeps playing in the background, so later cuts pick it up wherever it is.
 
-## Name alerts (Windows, optional)
+## Name alerts (Beta, Windows, optional)
+
+*Beta: may miss names or react to similar-sounding words, especially with background noise or several people talking. Use* Send feedback *next to the switch to tell us how it works for you.*
 
 Stepping away while your loop runs? Turn on **Settings → Name alerts** (or the *Name alerts* step of the setup guide), and enter the names people use for you, separated by commas: for example *Jim, Jimmy, Jim Smith*. If a name is unusual, type it the way it sounds.
 
@@ -142,7 +144,7 @@ While the LOOP is on air, BRB listens to your meeting for those names. When some
 - **Before the first cut**, the loop's start pose shows as a soft apricot shape with your green outline on top (with outlines on). Line them up ("In start pose – cut is seamless"), then cut, or just *hold* F9 and let BRB cut when you're there. The white silhouette appears only while recording.
 - **After that**, the preview shows the off-air feed faded over the on-air one: the loop while you're LIVE, your camera while the LOOP is on air. Line up until the green border appears, or hold F9.
 - **Outlines** (O, or the switch under the sync meter): a green line traces you live and an apricot line traces the loop. When the two lines sit on top of each other, the cut is seamless.
-- **Face guide**: the loop's eyes, nose and mouth and yours, with a hint to line them up - while you're LIVE and while the LOOP is on air (to come back seamlessly). Not shown in the Mini Bar, where it's too small to read.
+- **Face guide** (Beta: works best facing the camera in even light): the loop's eyes, nose and mouth and yours, with a hint to line them up - while you're LIVE and while the LOOP is on air (to come back seamlessly). Not shown in the Mini Bar, where it's too small to read.
 - **Green glow**: when a cut would be seamless, a green glow appears around you - the same signal as at the end of recording a loop - in the full window and the Mini Bar.
 - **Rehearse cut** (**P**, or the button under the cut button): plays the cut in the preview exactly as the meeting would see it - lighting match, watermark and all - then goes back to normal. Nothing changes on air.
 - **Blur background** switch (on by default): softens the room behind you in the preview so you stand out and it's less distracting. Turn it off to see the room sharp. It only changes your preview; the meeting still sees your camera (or loop) as usual.

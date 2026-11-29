@@ -61,8 +61,16 @@ def license_status():
     d = request.get_json(silent=True) or {}
     d, dev = _device(create=bool(d.get('key')))   # typing in a key records the computer (it's put on the key)
     out = licenses.status(dev, d.get('key'))
+    out['beta'] = beta_flags()
     _funnel(d, out)
     return _signed(out, d)
+
+
+def beta_flags():
+    """Which Beta features the app shows (Admin > Beta features); the app hides one switched off here."""
+    def on(name):
+        return str(settings.get(name, 'on') or 'on').lower() not in ('off', '0', 'false', 'no')
+    return {'face_guide': on('BETA_FACE_GUIDE'), 'name_alerts': on('BETA_NAME_ALERTS')}
 
 
 def _funnel(d, out, on_air=False):

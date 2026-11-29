@@ -481,6 +481,22 @@ def pricing_set():
     return jsonify(out)
 
 
+@bp.route('/admin/api/beta', methods=['GET', 'POST'])
+@login_required
+def beta_features():
+    """Beta features shown in the app: switching one off hides it for everyone at their next license check."""
+    from .api import beta_flags
+    if request.method == 'POST':
+        d = request.get_json(silent=True) or {}
+        new = {'BETA_FACE_GUIDE': 'on' if d.get('face_guide') else 'off',
+               'BETA_NAME_ALERTS': 'on' if d.get('name_alerts') else 'off'}
+        before = beta_flags()
+        settings.save(new, by=_who())
+        after = beta_flags()
+        audit.log(_who(), 'beta features', 'site', **{k: f'{before[k]} -> {after[k]}' for k in after if before[k] != after[k]})
+    return jsonify(beta_flags())
+
+
 @bp.get('/admin/api/funnel')
 @login_required
 def funnel():

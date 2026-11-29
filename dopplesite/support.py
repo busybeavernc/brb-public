@@ -18,6 +18,7 @@ TOPICS = {
     'camera': 'Camera or meeting app',
     'loop': 'Recording or using loops',
     'alerts': 'Name alerts',
+    'beta': 'Beta feature feedback',
     'other': 'Something else',
 }
 MAX_ATTACHMENT = 2 * 1024 * 1024

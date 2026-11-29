@@ -297,7 +297,7 @@ def create_app() -> Flask:
         """The support form. BRB's Help > Contact support opens it with ?v=<version>&os=<platform>&d=<computer link>."""
         a = request.args
         form = {'email': (g.user or {}).get('email') or '', 'name': (g.user or {}).get('name') or '',
-                'topic': a.get('topic', ''), 'subject': '', 'body': '',
+                'topic': a.get('topic', ''), 'subject': a.get('subject', '')[:150], 'body': '',
                 'app_version': a.get('v', '')[:20], 'platform': a.get('os', '')[:20]}
         if a.get('d'):
             session['support_device'] = a['d'][:200]
