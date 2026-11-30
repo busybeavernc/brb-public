@@ -54,7 +54,7 @@
       </div>
       <div class="admin-card" id="funnelcard">
         <div class="admin-card-head"><h2>Funnel</h2><span class="sp"></span>
-          <select id="funnelDays" aria-label="Period"><option value="7">last 7 days</option><option value="30" selected>last 30 days</option><option value="90">last 90 days</option><option value="365">last year</option></select></div>
+          <select id="funnelDays" aria-label="Period"><option value="today">today</option><option value="7">last 7 days</option><option value="30" selected>last 30 days</option><option value="90">last 90 days</option><option value="365">last year</option></select></div>
         <div class="stats" id="funnelStats"></div>
         <p class="hint" id="funnelNote"></p>
       </div>
@@ -358,7 +358,10 @@
   const REASONS = {price: 'Costs too much', not_using: "Doesn't use it enough", problems: "Didn't work well",
                    other_tool: 'Using something else', temporary: 'Only needed it for a while', other: 'Something else'};
   async function loadFunnel() {
-    const f = await api('/admin/api/funnel?days=' + $('#funnelDays').value);
+    const period = $('#funnelDays').value;
+    const f = await api('/admin/api/funnel?' + (period === 'today'
+      ? 'since=' + Math.floor(new Date().setHours(0, 0, 0, 0) / 1000)       // your midnight, in your time zone
+      : 'days=' + period));
     const pct = (n, of) => of ? ` (${Math.round(100 * n / of)}%)` : '';
     $('#funnelStats').innerHTML = [
       [f.site_downloads, 'downloads from the site'], [f.installs, 'new computers opened BRB'],

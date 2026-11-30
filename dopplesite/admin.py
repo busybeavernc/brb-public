@@ -501,6 +501,14 @@ def beta_features():
 @login_required
 def funnel():
     from . import growth
+    if request.args.get('since'):        # "Today": the browser's own midnight (so it's the viewer's day)
+        try:
+            since = float(request.args['since'])
+        except ValueError:
+            return jsonify(error='Bad start time.'), 400
+        now = time.time()
+        since = max(now - 2 * 86400, min(now, since))
+        return jsonify(growth.funnel(1, since=since))
     days = max(1, min(365, int(request.args.get('days', 30) or 30)))
     return jsonify(growth.funnel(days))
 

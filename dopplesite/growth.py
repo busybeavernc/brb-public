@@ -73,15 +73,17 @@ def note_status(d, out, on_air=False):
     con.commit()
 
 
-def funnel(days=30):
-    """Computers first seen in the last `days`, and how far each got."""
-    since = time.time() - days * 86400
+def funnel(days=30, since=None):
+    """Computers first seen in the last `days` (or since the time `since`, e.g. midnight for Today), and how far each
+    got."""
+    if since is None:
+        since = time.time() - days * 86400
     con = db()
     r = con.execute('SELECT COUNT(*) AS installs, COUNT(loop_at) AS loop, COUNT(on_air_at) AS on_air, '
                     'COUNT(ran_out_at) AS ran_out, COUNT(unlimited_at) AS unlimited FROM installs WHERE first_seen>=?',
                     (since,)).fetchone()
-    stats = users.download_stats(days)
-    out = {'days': days, 'site_downloads': stats['recent'], 'site_downloads_total': stats['total'], **dict(r)}
+    stats = users.download_stats(days, since=since)
+    out = {'days': days, 'since': since, 'site_downloads': stats['recent'], 'site_downloads_total': stats['total'], **dict(r)}
     try:
         from . import releases
         rel = releases.latest() or {}

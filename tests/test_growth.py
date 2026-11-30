@@ -26,6 +26,21 @@ class FunnelTests(Base):
         self.c.post('/api/v1/license/status', json={**DEV, 'device_id': H('b')})
         self.assertEqual(growth.funnel(30)['installs'], 2)
 
+    def test_today(self):
+        self.c.post('/api/v1/license/status', json=DEV)
+        growth.db().execute('UPDATE installs SET first_seen=? WHERE device_id=?', (time.time() - 3 * 3600, H('a')))
+        growth.db().commit()
+        self.c.post('/api/v1/license/status', json={**DEV, 'device_id': H('b')})
+        two_hours_ago = time.time() - 2 * 3600
+        self.assertEqual(growth.funnel(1, since=two_hours_ago)['installs'], 1)     # only today's (since "midnight")
+        self.assertEqual(growth.funnel(1)['installs'], 2)
+        self.assertEqual(self.c.post('/admin/login', data={'password': 'test-pw'}).status_code, 302)
+        r = self.c.get(f'/admin/api/funnel?since={two_hours_ago}').get_json()
+        self.assertEqual(r['installs'], 1)
+        self.assertEqual(self.c.get('/admin/api/funnel?since=nope').status_code, 400)
+        old = self.c.get(f'/admin/api/funnel?since={time.time() - 30 * 86400}').get_json()   # clamped to 2 days
+        self.assertGreater(old['since'], time.time() - 2 * 86400 - 5)
+
     def test_ran_out_is_counted(self):
         growth.note_status(DEV, {'unlimited': False, 'plan': 'free', 'free_left': 0})
         self.assertEqual(growth.funnel(30)['ran_out'], 1)

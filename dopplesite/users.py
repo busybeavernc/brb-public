@@ -123,8 +123,10 @@ def count_download(platform, version):
     con.commit()
 
 
-def download_stats(days=30):
-    since = time.strftime('%Y-%m-%d', time.gmtime(time.time() - days * 86400))
+def download_stats(days=30, since=None):
+    """Site downloads in the last `days` (or since the time `since`). Downloads are counted per day (UTC), so a
+    period starting mid-day counts from the start of that UTC day."""
+    since = time.strftime('%Y-%m-%d', time.gmtime(since if since is not None else time.time() - days * 86400))
     con = db()
     by_platform = {r['platform']: r['n'] for r in con.execute(
         'SELECT platform, SUM(count) AS n FROM downloads WHERE day>=? GROUP BY platform', (since,))}
