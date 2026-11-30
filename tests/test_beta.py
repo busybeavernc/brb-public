@@ -26,4 +26,4 @@ class BetaTests(Base):
         html = self.c.get('/support?topic=beta&subject=Beta+feedback%3A+Name+alerts').get_data(as_text=True)
         self.assertIn('value="Beta feedback: Name alerts"', html)
         self.assertIn('value="beta" selected', html)
-        self.assertIn('What are Beta features?', self.c.get('/').get_data(as_text=True))
+        self.assertIn('Are any features still being improved?', self.c.get('/').get_data(as_text=True))
