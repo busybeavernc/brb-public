@@ -68,6 +68,7 @@
         <div class="admin-card-head"><h2>Beta features</h2><span class="sp"></span><span class="hint" id="betaMsg"></span></div>
         <label class="check"><input type="checkbox" id="betaFace"> Face guide</label>
         <label class="check"><input type="checkbox" id="betaNames"> Name alerts</label>
+        <label class="check"><input type="checkbox" id="betaAlign"> Alignment Assist</label>
         <p class="hint">Shown in BRB with a BETA tag and a feedback link. Untick one to hide it for everyone: each copy of BRB
           picks this up at its next license check (within about 5 minutes). Feedback arrives in Support as "Beta feature feedback".</p>
       </div>
@@ -460,12 +461,12 @@
   loadPricing().catch(e => { $('#priceNow').textContent = e.message; });
   loadCancellations().catch(e => { $('#cancelSum').textContent = e.message; });
   loadFunnel().catch(e => { $('#funnelNote').textContent = e.message; });
-  const showBeta = b => { $('#betaFace').checked = !!b.face_guide; $('#betaNames').checked = !!b.name_alerts; };
+  const showBeta = b => { $('#betaFace').checked = !!b.face_guide; $('#betaNames').checked = !!b.name_alerts; $('#betaAlign').checked = !!b.align_assist; };
   api('/admin/api/beta').then(showBeta).catch(e => { $('#betaMsg').textContent = e.message; });
-  ['#betaFace', '#betaNames'].forEach(id => $(id).addEventListener('change', async () => {
+  ['#betaFace', '#betaNames', '#betaAlign'].forEach(id => $(id).addEventListener('change', async () => {
     $('#betaMsg').textContent = 'Saving…';
     try {
-      showBeta(await post('/admin/api/beta', {face_guide: $('#betaFace').checked, name_alerts: $('#betaNames').checked}));
+      showBeta(await post('/admin/api/beta', {face_guide: $('#betaFace').checked, name_alerts: $('#betaNames').checked, align_assist: $('#betaAlign').checked}));
       $('#betaMsg').textContent = 'Saved';
     } catch (e) { $('#betaMsg').textContent = e.message; }
   }));

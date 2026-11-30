@@ -9,17 +9,17 @@ DEV = {'device_id': hashlib.sha256(b'beta').hexdigest(), 'device_name': 'PC', 'p
 class BetaTests(Base):
     def test_status_carries_flags_and_admin_switches_them(self):
         d = self.c.post('/api/v1/license/status', json=DEV).get_json()
-        self.assertEqual(d['beta'], {'face_guide': True, 'name_alerts': True})
+        self.assertEqual(d['beta'], {'face_guide': True, 'name_alerts': True, 'align_assist': True})
         self.c.post('/admin/login', data={'password': 'test-pw'})
         with self.c.session_transaction() as s:
             tok = s.get('admin_csrf') or s.get('csrf') or ''
-        r = self.c.post('/admin/api/beta', json={'face_guide': True, 'name_alerts': False},
+        r = self.c.post('/admin/api/beta', json={'face_guide': True, 'name_alerts': False, 'align_assist': False},
                         headers={'X-CSRF-Token': tok})
         self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
         from dopplesite import settings
         settings._saved['at'] = 0
         d = self.c.post('/api/v1/license/status', json=DEV).get_json()
-        self.assertEqual(d['beta'], {'face_guide': True, 'name_alerts': False})
+        self.assertEqual(d['beta'], {'face_guide': True, 'name_alerts': False, 'align_assist': False})
         self.assertIn('Beta features', self.c.get('/admin').get_data(as_text=True))
 
     def test_feedback_link_prefills_the_support_form(self):
