@@ -4,12 +4,15 @@ A ticket belongs to an email address (and the signed-in account, if any). The cu
 (/support/t/<token>) to read and answer it, by email and on their account page. Staff replies are emailed; internal
 notes never leave Admin. Attachments (a log or a screenshot, up to 2 MB) are kept in DATA_DIR/support/<ticket>/.
 """
+import logging
 import os
 import re
 import secrets
 import time
 
 from . import mailer, settings, users
+
+log = logging.getLogger('dopplesite')
 
 STATUSES = ('new', 'open', 'waiting', 'closed')       # waiting = on the customer
 TOPICS = {
@@ -70,6 +73,15 @@ class SupportError(Exception):
     pass
 
 
+def _remove_echoes(con):
+    """Clear out copies of our own staff notices that the mail import took in as customer replies (the Nov 2026 loop:
+    each one is "<name> wrote: ... /admin#support/<n>"). A customer never writes an admin link."""
+    n = con.execute("DELETE FROM ticket_messages WHERE kind='customer' AND body LIKE '%/admin#support/%'").rowcount
+    if n:
+        con.commit()
+        log.warning('Support: removed %d copies of our own notices that came back in by email', n)
+
+
 def db():
     con = users.db()
     key = (id(con), users.path())
@@ -78,6 +90,7 @@ def db():
         if not con.execute('SELECT 1 FROM canned_replies LIMIT 1').fetchone():
             con.executemany('INSERT INTO canned_replies (title, body) VALUES (?,?)', STARTER_REPLIES)
             con.commit()
+        _remove_echoes(con)
         if not con.execute('SELECT 1 FROM canned_replies WHERE title=?', (REFUND_REPLY[0],)).fetchone():
             con.execute('INSERT INTO canned_replies (title, body) VALUES (?,?)', REFUND_REPLY)
             con.commit()

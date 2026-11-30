@@ -19,7 +19,7 @@ import ssl
 import threading
 import time
 
-from . import settings, support, users
+from . import mailer, settings, support, users
 
 log = logging.getLogger('dopplesite')
 SUBJECT_NUMBER = re.compile(r'\[BRB #(\d+)\]', re.I)
@@ -98,7 +98,6 @@ def _attachment(msg):
 def _is_automatic(msg, sender):
     auto = (msg.get('Auto-Submitted', 'no').lower() != 'no' or msg.get('X-Autoreply') or msg.get('X-Autorespond') or
             msg.get('Precedence', '').lower() in ('bulk', 'junk', 'list', 'auto_reply') or msg.get('List-Id'))
-    from . import mailer
     ours = sender in mailer.our_addresses()
     daemon = re.match(r'^(mailer-daemon|postmaster|no-?reply|bounces?)[@+]', sender)
     return bool(auto or ours or daemon)
@@ -112,9 +111,13 @@ def take(raw):
         return 'skip', 'already taken'
     name, sender = email.utils.parseaddr(msg.get('Reply-To') or msg.get('From') or '')
     sender = sender.lower()
+    from_addr = email.utils.parseaddr(msg.get('From') or '')[1].lower()
     subject = str(msg.get('Subject') or '').strip()
     result = ('skip', 'automatic or our own message')
-    if sender and not _is_automatic(msg, sender):
+    # Our own mail is never a request - judged by From and our own header, not Reply-To: a staff notice comes from
+    # no-reply@ with Reply-To the customer, and taking that in as the customer's reply made a loop.
+    ours = from_addr in mailer.our_addresses() or bool(msg.get(mailer.OUR_HEADER))
+    if sender and not ours and not _is_automatic(msg, sender):
         body = strip_quoted(_text(msg)) or '(no message text)'
         m = SUBJECT_NUMBER.search(subject)
         t = support.get(int(m.group(1))) if m else None

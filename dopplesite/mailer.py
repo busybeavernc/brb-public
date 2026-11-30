@@ -27,6 +27,9 @@ def ready():
     return bool(settings.get('SMTP_HOST'))
 
 
+OUR_HEADER = 'X-BRB-Mail'   # on everything the site sends, so it's never taken back in from the support mailbox
+
+
 def from_address(kind='support'):
     if kind == 'account':
         return settings.get('MAIL_FROM_ACCOUNTS') or 'BRB <accounts@happyhacks.io>'
@@ -57,6 +60,9 @@ def send(to, subject, body, reply_to=None, background=True, kind='support', head
     msg['To'] = ', '.join(to)
     msg['Subject'] = subject
     msg['Message-ID'] = make_msgid(domain='brb.happyhacks.io')
+    msg[OUR_HEADER] = kind
+    if kind == 'alert':
+        msg['Auto-Submitted'] = 'auto-generated'   # RFC 3834: no auto-replies to it, never treated as a person writing
     if reply_to or kind == 'account':
         msg['Reply-To'] = reply_to or from_address('support')
     for k, v in (headers or {}).items():

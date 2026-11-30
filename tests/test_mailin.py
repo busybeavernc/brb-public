@@ -54,6 +54,32 @@ class MailInTests(LicenseBase):
             self.assertEqual(mailin.take(m.as_bytes())[0], 'skip')
         self.assertEqual(support.search()[1], 0)
 
+    def test_our_staff_notice_coming_back_is_not_a_customer_reply(self):
+        """The Nov 2026 loop: a staff notice (from no-reply@, Reply-To the customer) sent to a staff list that includes
+        the support mailbox was taken back in as the customer's reply, which sent another notice, every 2 minutes."""
+        with mock.patch.dict('os.environ', {'SUPPORT_NOTIFY': 'support@happyhacks.io'}):
+            _, t = mailin.take(mail('Jose <jose@example.com>', 'You + SMTP2GO', 'Is SMTP2GO set up right?', '<e1@x>').as_bytes())
+            mailer.sent.clear()
+            support.customer_reply(t, 'One more thing about it.')
+            notice = mailer.sent[-1]
+            self.assertIn('no-reply@', notice['from'])
+            echo = mail(notice['from'], notice['subject'], notice['body'], '<e2@x>', Reply_To='jose@example.com')
+            self.assertEqual(mailin.take(echo.as_bytes())[0], 'skip')
+            echo2 = mail('Someone <relay@example.com>', notice['subject'], notice['body'], '<e3@x>',
+                         Reply_To='jose@example.com', X_BRB_Mail='alert')     # rewritten From, our header still on it
+            self.assertEqual(mailin.take(echo2.as_bytes())[0], 'skip')
+        self.assertEqual(len([m for m in support.messages(t['id']) if m['kind'] == 'customer']), 2)
+
+    def test_echoes_already_taken_in_are_cleared(self):
+        _, t = mailin.take(mail('jose@example.com', 'Loop', 'The first real message here.', '<f1@x>').as_bytes())
+        con = support.db()
+        for _ in range(3):
+            con.execute("INSERT INTO ticket_messages (ticket_id, kind, author, body, created_at) VALUES (?, 'customer', 'Jose', ?, 0)",
+                        (t['id'], f"Jose wrote:\n\nJose wrote:\n\nhttps://brb.happyhacks.io/admin#support/{t['id']}"))
+        con.commit()
+        support._remove_echoes(con)
+        self.assertEqual([m['body'] for m in support.messages(t['id'])], ['The first real message here.'])
+
     def test_reading_the_mailbox_only_takes_new_messages_and_changes_nothing(self):
         msgs = {101: mail('pat@example.com', 'One', 'First message body here.', '<d1@x>').as_bytes(),
                 102: mail('kim@example.com', 'Two', 'Second message body here.', '<d2@x>').as_bytes()}
