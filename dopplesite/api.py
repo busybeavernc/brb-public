@@ -71,7 +71,7 @@ def beta_flags():
     def on(name):
         return str(settings.get(name, 'on') or 'on').lower() not in ('off', '0', 'false', 'no')
     return {'face_guide': on('BETA_FACE_GUIDE'), 'name_alerts': on('BETA_NAME_ALERTS'),
-            'align_assist': on('BETA_ALIGN_ASSIST')}
+            'align_assist': on('BETA_ALIGN_ASSIST'), 'edges': on('BETA_EDGES')}
 
 
 def _funnel(d, out, on_air=False):

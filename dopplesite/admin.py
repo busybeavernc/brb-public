@@ -488,7 +488,8 @@ def beta_features():
     from .api import beta_flags
     if request.method == 'POST':
         d = request.get_json(silent=True) or {}
-        keys = {'face_guide': 'BETA_FACE_GUIDE', 'name_alerts': 'BETA_NAME_ALERTS', 'align_assist': 'BETA_ALIGN_ASSIST'}
+        keys = {'face_guide': 'BETA_FACE_GUIDE', 'name_alerts': 'BETA_NAME_ALERTS', 'align_assist': 'BETA_ALIGN_ASSIST',
+                'edges': 'BETA_EDGES'}
         new = {setting: 'on' if d.get(k) else 'off' for k, setting in keys.items() if k in d}
         before = beta_flags()
         settings.save(new, by=_who())
