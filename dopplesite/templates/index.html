@@ -146,67 +146,87 @@
   <h2 id="faqs">FAQs</h2>
   <div class="faq">
     <details><summary>Which meeting apps does BRB work with?</summary>
-      <p>Any video meeting app that lets you choose a camera, including Google Meet, Microsoft Teams, Webex and Zoom. BRB
-        appears as a camera (HappyHacks Virtual Camera on Windows, OBS Virtual Camera on a Mac); pick it in your meeting
-        app's video settings.</p></details>
+      <p>Any video meeting app that lets you choose a camera. That includes Google Meet, Microsoft Teams, Webex and Zoom.</p>
+      <p>BRB shows up in your meeting app as a camera. Pick <b>HappyHacks Virtual Camera</b> on Windows, or
+        <b>OBS Virtual Camera</b> on a Mac, in your meeting app's video settings.</p></details>
     <details><summary>Is my video uploaded anywhere? What data does BRB collect?</summary>
-      <p>Your video never leaves your computer: your camera, your loops and your recordings stay on it. BRB collects
-        no personal or company data beyond what's needed for your account and license: for license checks, a
-        scrambled device ID, your computer's name, operating system and BRB version; and, if you subscribe, your name
-        and email. Nothing is sold or shared. Read the <a href="{{ url_for('privacy') }}">Privacy Policy</a>.</p></details>
+      <p>No. Your camera, your loops and your recordings never leave your computer.</p>
+      <p>BRB only collects what it needs to check your free time or license:</p>
+      <ul>
+        <li>A scrambled device ID</li>
+        <li>Your computer's name, operating system and BRB version</li>
+        <li>Your name and email, if you subscribe</li>
+      </ul>
+      <p>We never sell or share it. The <a href="{{ url_for('privacy') }}">Privacy Policy</a> has the details.</p></details>
     <details><summary>Why does it need an internet connection?</summary>
-      <p>Free LOOP time is counted on brb.happyhacks.io, so reinstalling doesn't reset it: the LOOP needs a connection to
-        go on air. With a license key, BRB keeps working for up to 14 days without one (on a plane, say, or if our site is
-        down). Your live camera always works without a connection.</p></details>
+      <p>Your free LOOP time is counted on our site, so reinstalling doesn't reset it. That means the LOOP needs a
+        connection to go on air.</p>
+      <p>With a license key, BRB keeps working for up to 14 days offline, on a plane for example, or if our site is down.</p>
+      <p>Your live camera always works, connection or not.</p></details>
     <details><summary>How long can the loop be?</summary>
-      <p>You choose: from 1 to 10 minutes (90 seconds by default). Longer loops look more natural for longer breaks.</p></details>
+      <p>You choose, from 1 to 10 minutes. The default is 90 seconds.</p>
+      <p>Longer loops repeat less often, so they look more natural on longer breaks.</p></details>
     <details><summary>How long can I stay in LOOP?</summary>
-      <p>As long as you like. BRB is built for short breaks, but there's no time limit: your loop keeps playing, seamlessly
-        repeating, until you cut back to live. With a license that's unlimited; on the free version it's limited to your
-        free LOOP time.</p></details>
+      <p>As long as you like. Your loop keeps repeating seamlessly until you cut back to live.</p>
+      <p>With a license it's unlimited. On the free version, it's limited to your free LOOP time.</p></details>
     <details><summary>Can people tell when I've stepped away?</summary>
-      <p>Only if you want them to. Turn on the <b>BRB Watermark</b> switch and a "BRB · Be right back" watermark appears on your video
-        while you're away (drag it where you like; on you, it stays visible even with a virtual background), then disappears when you're back. It's off by default; use it if your organizer asks for it, or if you
-        simply prefer to let people know.</p></details>
+      <p>Only if you want them to. It's off by default.</p>
+      <p>Turn on the <b>BRB Watermark</b> switch and a "BRB · Be right back" watermark appears on your video while
+        you're away. It disappears as soon as you're back.</p>
+      <p>Drag it onto you, low on your chest for example, so it stays visible even with a blurred or virtual
+        background. Use it if your organizer asks, or if you'd simply like people to know.</p></details>
     <details><summary>Is it OK to use BRB in my meeting?</summary>
-      <p>BRB works with any meeting app, so how and when you use it is your call. Some meetings, schools and
-        workplaces have their own rules about cameras and attendance; you're responsible for following them.</p></details>
+      <p>That's your call. BRB works with any meeting app.</p>
+      <p>Some meetings, schools and workplaces have their own rules about cameras and attendance. It's up to you to
+        follow them.</p></details>
     <details><summary>My company's IT needs to approve software. What do I send them?</summary>
-      <p>Send them our <a href="{{ url_for('for_it') }}">page for IT teams</a>: what BRB installs, what it sends over the
-        network (no video or audio ever leaves your computer), permissions and file checksums, all in one place. It has a button that starts the email for you.</p></details>
+      <p>Send them our <a href="{{ url_for('for_it') }}">page for IT teams</a>. It covers what BRB installs, what it sends
+        over the network, permissions and file checksums, all in one place.</p>
+      <p>No video or audio ever leaves your computer. The page even has a button that starts the email for you.</p></details>
     <details><summary>Can I move my key to another computer?</summary>
-      <p>Yes. A key works on one computer at a time. To move it (a new laptop, say), open your
-        <a href="{{ url_for('account') }}">account page</a>, click <b>Move this key to another computer</b> next to the old
-        one, then enter the key in BRB on the new computer (<b>Get License Key</b>, or Settings → License). You can do this
-        yourself {{ self_moves }} times a month; after that, <a href="{{ url_for('support_page', topic='license') }}">contact
-        support</a> and we'll move it for you. A key can't be shared between people.</p></details>
+      <p>Yes. A key works on one computer at a time. To move it to a new laptop, for example:</p>
+      <ol>
+        <li>Open your <a href="{{ url_for('account') }}">account page</a>.</li>
+        <li>Click <b>Move this key to another computer</b> next to the old one.</li>
+        <li>Enter the key in BRB on the new computer (<b>Get License Key</b>, or Settings → License).</li>
+      </ol>
+      <p>You can do this yourself {{ self_moves }} times a month. After that,
+        <a href="{{ url_for('support_page', topic='license') }}">contact support</a> and we'll move it for you.</p>
+      <p>A key is for one person. It can't be shared.</p></details>
     <details><summary>Can I cancel my subscription?</summary>
-      <p>Any time, on your <a href="{{ url_for('account') }}">account page</a>. Cancelling stops the next renewal, and your
-        key keeps working until the end of the month or year you've paid for.</p></details>
+      <p>Yes, any time, on your <a href="{{ url_for('account') }}">account page</a>.</p>
+      <p>Cancelling stops the next renewal. Your key keeps working until the end of the month or year you've paid for.</p></details>
     <details><summary>Are any features still being improved?</summary>
-      <p>Yes: <b>Edges</b> works well for many people, but not for every face or room.
-        They're provided as-is: we welcome feedback (use <i>Send feedback</i> in Settings) but can't promise fixes on a
-        schedule.</p></details>
+      <p>Yes. <b>Edges</b> is in Beta. It works well for many people, but not for every face or room.</p>
+      <p>We'd love your feedback (use <i>Send feedback</i> in Settings), but we can't promise fixes on a schedule.</p></details>
     <details><summary>What is Edges?</summary>
-      <p>A way to line up with your loop using lines: your picture fades back, the loop's outline, hairline, face and
-        glasses are drawn in apricot, and yours are coloured by how close they are - white when on the loop's line, yellow
-        when close, red when off. Turn it on with the <i>Edges</i> switch (it replaces the outlines, in the Overlay view);
-        the <i>Picture</i> slider sets how much of you shows behind the lines. <i>Guide lines</i> (the loop's eye level,
-        head and chin; the eye line turns green when your eyes are on it) and a <i>Grid</i> work in every view.</p></details>
+      <p>A way to line up with your loop using lines instead of a faded picture.</p>
+      <p>Your picture fades back. The loop's outline, hairline, face and glasses are drawn in apricot, and yours are
+        coloured by how close they are:</p>
+      <ul>
+        <li><b>White</b> when you're on the loop's line</li>
+        <li><b>Yellow</b> when you're close</li>
+        <li><b>Red</b> when you're off</li>
+      </ul>
+      <p>Turn it on with the <i>Edges</i> switch. The <i>Picture</i> slider sets how much of you shows behind the lines.</p>
+      <p>For the smoothest cuts, use Edges in the Overlay view and zoom in on your face.</p></details>
     <details><summary>Can I get a closer look while lining up?</summary>
-      <p>Scroll on the preview (or the Mini Bar) to zoom in, centred on your face, or press + and -. Esc goes back
-        to the whole picture. It only changes what you see in BRB - never what your meeting sees.</p></details>
+      <p>Yes. Scroll on the preview (or the Mini Bar) to zoom in, or press + and -. BRB keeps your face in the middle.</p>
+      <p>Press Esc to see the whole picture again. Zooming only changes what you see in BRB, never what your meeting sees.</p></details>
     <details><summary>What if a payment fails?</summary>
-      <p>We email you a link to pay (you can use a different card and save it for future renewals), and your key keeps
-        working for 7 days while you sort it out. After that, unlimited LOOP time pauses until the payment goes through, then
-        switches back on by itself. Your <a href="{{ url_for('account') }}">account page</a> shows your payments and a
-        <b>Pay now</b> button whenever one is due.</p></details>
+      <p>We'll email you a link to pay. You can use a different card and save it for future renewals.</p>
+      <p>Your key keeps working for 7 days while you sort it out. After that, unlimited LOOP time pauses until the
+        payment goes through, then switches back on by itself.</p>
+      <p>Your <a href="{{ url_for('account') }}">account page</a> shows your payments, with a <b>Pay now</b> button
+        whenever one is due.</p></details>
     <details><summary>Can I get a refund?</summary>
-      <p>No. All payments are final, and we don't give refunds or partial refunds, including for the unused part of a
-        month or year. Try BRB free first, and cancel any time before your next renewal so you aren't charged again.</p></details>
+      <p>No. All payments are final. We don't give refunds or partial refunds, including for an unused part of a month
+        or year.</p>
+      <p>Try BRB free first. You can cancel any time before your next renewal so you aren't charged again.</p></details>
     {% if tax_form().on %}<details><summary>Do you charge sales tax?</summary>
-      <p>Only if you live in North Carolina, where BRB's maker is based: your county's sales tax rate is added at
-        checkout, and on each renewal. You'll see the exact amount before you pay. Prices shown are before tax.</p></details>{% endif %}
+      <p>Only if you live in North Carolina, where BRB's maker is based.</p>
+      <p>Your county's sales tax rate is added at checkout and on each renewal. You'll see the exact amount before you
+        pay. Prices shown are before tax.</p></details>{% endif %}
   </div>
 
   <p class="note" style="margin-top:40px">

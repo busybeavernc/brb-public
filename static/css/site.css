@@ -132,6 +132,8 @@ h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 64px 0 14px; font-weight: 70
 .faq details { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; margin-top: 10px; }
 .faq summary { cursor: pointer; font-weight: 700; color: var(--ink); font-family: var(--head); font-size: 1.05rem; }
 .faq details p { margin: 10px 0 2px; }
+.faq details :is(ul, ol) { margin: 8px 0 4px; padding-left: 22px; }
+.faq details li { margin: 4px 0; }
 .note.tm { font-size: .78rem; opacity: .85; }
 
 /* plans and keys */
