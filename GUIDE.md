@@ -232,13 +232,7 @@ LOOP above, LIVE below (*Side by side (vertical)* in the View menu). Handy when 
 
 ![Scroll to zoom: BRB zooms around your face](/static/guide/preview-zoom.jpg)
 
-Scroll over the preview (or **+** / **−**) to zoom in on yourself; BRB zooms around the face guide, so your face stays in the middle. **Esc** shows the whole picture again. This changes the preview only: the meeting always gets the whole picture.
-
-### Auto-crop {#autocrop}
-
-![Auto-crop: the preview cropped to you](/static/guide/autocrop.jpg)
-
-**Auto-crop** crops the preview to you with a little room around it; click again for the whole picture (*View → Crop* has fixed sizes). Preview only, like zooming.
+Scroll over the preview (or **+** / **−**) to zoom in on yourself; BRB zooms around your face, so it stays in the middle. **Esc** shows the whole picture again. This changes the preview only: the meeting always gets the whole picture.
 
 ### Meeting zoom {#meeting-zoom}
 
@@ -249,12 +243,6 @@ Scroll over the preview (or **+** / **−**) to zoom in on yourself; BRB zooms a
 ### Focus dot {#focus-dot}
 
 *View → Focus dot* puts a small dot on your desktop. Look at it while recording; it comes back to the same spot when you use that loop, so your eyes are where they were, and it turns green when a cut would be seamless. Drag it anywhere. It's never shown in screen sharing.
-
-### Beta helpers {#beta}
-
-- **Face guide**: the loop's eyes, nose and mouth and yours, with a hint to line them up. Works best facing the camera in even light.
-- **Edges**: see [Edges: the finest line-up](#edges).
-- **Alignment Assist**: helps line the meeting's picture up at a cut.
 
 ## Images instead of a loop {#images}
 
@@ -293,7 +281,7 @@ A compact always-on-top window to park beside your meeting: just the preview, wi
 | **Preview** | Your camera and loop, with the ON AIR sign, outlines, guides and sync. Scroll to zoom. |
 | **LIVE / LOOP badge** | What the meeting sees right now; **● REC** with the time while recording. |
 | **Sync** | How seamless a cut would be right now. |
-| **Switches** | Outlines, Guides, BRB Watermark, Blur background (and Beta helpers when turned on). |
+| **Switches** | Outlines, Edges (Beta), Guides, BRB Watermark, Blur background. |
 | **Cut button** | Tap to cut now, hold to cut when in sync. |
 | **Record loop (R) / Mini Bar (F10)** | Record a new loop; switch to the Mini Bar. |
 | **Webcam** | Which camera is your live feed. |
@@ -329,7 +317,7 @@ The panel icon at the top right (or **Ctrl+\\**) hides the right panel to give t
 ## Free time and license keys {#license}
 
 - **Free:** every computer gets **30 minutes of LOOP time** in total. The clock runs only while the LOOP (or an image) is on air; the live camera, recording loops and everything else are never limited.
-- **Running out:** when 5 minutes are left, BRB tells you (out loud and in a note on top of your meeting) and switches from the Mini Bar to the full window. When the free time runs out while your LOOP is on air, you aren't cut off mid-meeting: the preview gets a pulsing red outline, and you have time to get a license key or cut back to LIVE yourself. In the last minute BRB turns on the face guide and cuts back to LIVE the moment you're in sync, so nobody sees a jump.
+- **Running out:** when 5 minutes are left, BRB tells you (out loud and in a note on top of your meeting) and switches from the Mini Bar to the full window. When the free time runs out while your LOOP is on air, you aren't cut off mid-meeting: the preview gets a pulsing red outline, and you have time to get a license key or cut back to LIVE yourself. In the last minute BRB cuts back to LIVE the moment you're in sync, so nobody sees a jump.
 - **Unlimited:** a license key from [brb.happyhacks.io/license](https://brb.happyhacks.io/license): **$6.99/month billed yearly** ($83.88) or **$9.99 month to month**. Both renew automatically; cancel any time on your account page to stop the next renewal. All payments are final: no refunds or partial refunds. **Holiday special:** order the annual plan by December 31 and your first year is **$4.99/month** ($59.88).
 - **Applying a key:** click **Get License Key** (or [Settings → License](#set-license)), paste the key, click **Apply**. A key works on one computer; to move it, use your account page or contact support.
 - **Internet:** BRB checks your free time or license with brb.happyhacks.io, so the LOOP needs an internet connection to go on air. If the connection drops while it's on air, it stays on until you cut back to LIVE.
