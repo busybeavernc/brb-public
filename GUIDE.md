@@ -32,7 +32,8 @@ Your loops, images and settings live in `%APPDATA%\BRB` and are kept if you unin
     - **OBS camera extension** (*General → Login Items & Extensions → Camera Extensions*): from step 4.
 6. In your meeting app, choose **OBS Virtual Camera**. Keep OBS's own virtual camera stopped while BRB is running.
 
-BRB isn't signed by Apple yet, so macOS can treat an update as a new app and ask again. If the hotkeys stop working after an update, switch Input Monitoring off and on for BRB.
+!!! note "Hotkeys stopped after an update?"
+    BRB isn't signed by Apple yet, so macOS can treat an update as a new app and ask again. Switch Input Monitoring off and on for BRB.
 
 On a Mac, the microphone is silenced by setting the input volume to 0 while the LOOP is on air, then setting it back. Loops and settings live in `~/Library/Application Support/BRB`. Hiding from screen sharing uses macOS's "don't share this window" setting; some recent screen-capture methods may still show the window.
 
@@ -71,7 +72,8 @@ In Zoom, Teams, Meet or Webex, open the video settings and choose **HappyHacks V
 - **Leaving:** press **F9** (or the **Cut to LOOP** button). The meeting sees your loop and your microphone is muted.
 - **Coming back:** sit where you were, then **hold F9**. BRB cuts back to LIVE by itself the moment you're lined up, so nobody sees a jump. A tap cuts immediately.
 
-**Tip:** for the smoothest return, turn on [Edges](#edges) in the Overlay view and scroll to zoom into your face while you line up.
+!!! tip "Tip"
+    For the smoothest return, turn on [Edges](#edges) in the Overlay view and scroll to zoom into your face while you line up.
 
 That's it. The rest of this guide covers each part in more detail.
 
@@ -81,12 +83,13 @@ That's it. The rest of this guide covers each part in more detail.
 
 When you press **Record** (button, **R** or the tray menu), a short *Before you record* card lists what makes a good loop:
 
-- Sit the way you will in the meeting.
-- Hold still for the first 10 seconds.
-- Keep movement subtle and natural: blink, breathe, nod slightly, glance at your screen.
-- Avoid anything memorable, like big laughs, waves, touching your face or drinking. The loop repeats, so a distinctive moment gets noticed the second time.
-- Come back to the start pose for the last 10 seconds.
-- Keep the room the same.
+!!! tip "Tips for a good loop"
+    - Sit the way you will in the meeting.
+    - Hold still for the first 10 seconds.
+    - Keep movement subtle and natural: blink, breathe, nod slightly, glance at your screen.
+    - Avoid anything memorable, like big laughs, waves, touching your face or drinking. The loop repeats, so a distinctive moment gets noticed the second time.
+    - Come back to the start pose for the last 10 seconds.
+    - Keep the room the same.
 
 Turn the card off with *Don't show this again* or in [Settings](#set-recording-tips).
 
@@ -108,7 +111,10 @@ Each row turns green once it's fine, and recording starts by itself when everyth
 
 ![Getting ready, with the loop length slider](/static/guide/loop-length.jpg)
 
-While BRB waits for you to get comfortable, a **Loop length** slider sits on the picture: 1 to 10 minutes in 30-second steps, 1 min 30 s by default. Longer loops repeat less often, so they're harder to spot in a long break. When you're ready, press **Enter** or **Space** (or **Start recording**) and the countdown begins. The length is remembered, and *Settings → Recording* has it too.
+While BRB waits for you to get comfortable, a **Loop length** slider sits on the picture: 1 to 10 minutes in 30-second steps, 1 min 30 s by default. When you're ready, press **Enter** or **Space** (or **Start recording**) and the countdown begins. The length is remembered, and *Settings → Recording* has it too.
+
+!!! tip "Tip"
+    Longer loops repeat less often, so they're harder to spot in a long break.
 
 ### While recording {#while-recording}
 
@@ -167,7 +173,10 @@ While the LOOP is on air, BRB **mutes your microphone** so nothing you say and n
 
 ![The LOOP on air, with the BRB watermark](/static/guide/loop-on-air.jpg)
 
-The **BRB Watermark** switch adds a "BRB · Be right back" watermark to what your meeting sees, only while the LOOP (or an image) is on air. It's off by default; turn it on if your organizer asks for it, or if you prefer people to know you've stepped away. While you're LIVE the preview shows it faintly: drag it to move it and scroll over it to resize it. Keep it on you, low on your chest say: meeting apps' background blur and virtual backgrounds replace everything that isn't you, including a watermark in a corner.
+The **BRB Watermark** switch adds a "BRB · Be right back" watermark to what your meeting sees, only while the LOOP (or an image) is on air. It's off by default; turn it on if your organizer asks for it, or if you prefer people to know you've stepped away. While you're LIVE the preview shows it faintly: drag it to move it and scroll over it to resize it.
+
+!!! tip "Keep it on you"
+    Drag it low on your chest, say: meeting apps' background blur and virtual backgrounds replace everything that isn't you, including a watermark in a corner.
 
 ## Lining up {#lining-up}
 
@@ -197,7 +206,8 @@ Before the first cut, the loop's start pose shows as a soft apricot shape with y
 
 **Edges** (Beta; the switch in the panel) shows you as a few strong lines instead of the outlines: your outline, and on your head the hairline, face outline, eyes and glasses. The loop's lines are soft apricot; yours are coloured by how far each is from the loop's: faded white = **on it**, yellow = **close**, red = **off**. Lines on your head count most in the Sync score, since a head that jumps is what people notice. The *Picture* slider sets how much of you shows behind the lines.
 
-**For the most seamless cuts, use Edges with the Overlay view and zoom into your face.** Outlines only follow your silhouette; Edges also show your hairline, eyes and glasses, so you can match the tilt and turn of your head. Scroll over the preview to [zoom in](#preview-zoom) (BRB keeps your face in the middle) and line up until your lines turn faded white, then hold F9.
+!!! tip "Best for fine-tuning a cut"
+    Use **Edges** with the **Overlay** view and **zoom into your face**. Outlines only follow your silhouette; Edges also show your hairline, eyes and glasses, so you can match the tilt and turn of your head. Scroll over the preview to [zoom in](#preview-zoom) (BRB keeps your face in the middle) and line up until your lines turn faded white, then hold F9.
 
 ![Edges and zoom together: nearly there](/static/guide/edges-zoom.jpg)
 
@@ -264,7 +274,8 @@ Select one and click **Use**, then cut to it like a loop. An image counts as LOO
 
 ![The BRB card on air](/static/guide/brb-card.jpg)
 
-**Zoom, Teams and Meet can hide a picture with no person in it.** Their background blur and virtual backgrounds replace everything that isn't a person, so a card or empty-room photo can come out blurred or replaced. Images like that are marked **no person** and BRB warns you before you use one. The fix is a picture with you in it: a camera shot or loop still. Turn on the [watermark](#watermark) so people know you've stepped away; it sits on you, so background effects leave it alone. (*Add → "Be right back" banner* puts a larger banner across your chest instead.)
+!!! warning "Zoom, Teams and Meet can hide a picture with no person in it"
+    Their background blur and virtual backgrounds replace everything that isn't a person, so a card or empty-room photo can come out blurred or replaced. Images like that are marked **no person** and BRB warns you before you use one. The fix is a picture with you in it: a camera shot or loop still. Turn on the [watermark](#watermark) so people know you've stepped away; it sits on you, so background effects leave it alone. (*Add → "Be right back" banner* puts a larger banner across your chest instead.)
 
 ![A loop still of you on air, with the BRB watermark](/static/guide/still-watermark.jpg)
 
@@ -390,7 +401,10 @@ How strongly the off-air feed shows over the on-air one in the Overlay view.
 A voice talks you through the room check and the recording. Pick a **Voice** and **Play sample** to hear it.
 
 #### Chime on cuts {#set-chime}
-A soft chime when you cut to LOOP or back to LIVE. Use headphones: through speakers, your meeting's microphone may pick it up.
+A soft chime when you cut to LOOP or back to LIVE.
+
+!!! note "Use headphones"
+    Through speakers, your meeting's microphone may pick the chime up.
 
 #### Check before each recording {#set-room-check}
 The [camera and room check](#room-check). Switched on and off from the check itself.

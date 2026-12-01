@@ -541,7 +541,7 @@ def _md_html(name):
         text = text.split('\n', 1)[1] if text.startswith('<p align="center">') else text   # the logo is in the page header
         if text.lstrip().startswith('# '):   # the page has its own title
             text = text.lstrip().split('\n', 1)[1]
-        md = markdown.Markdown(extensions=['tables', 'sane_lists', 'toc', 'fenced_code', 'attr_list'])
+        md = markdown.Markdown(extensions=['tables', 'sane_lists', 'toc', 'fenced_code', 'attr_list', 'admonition'])
         _md[name] = (mtime, md.convert(text), md.toc_tokens)
     return _md[name][1]
 

@@ -604,3 +604,16 @@ code.hash { font-size: .78rem; background: none; padding: 0; }
   .toc > summary { border-bottom: 0; margin: 0; padding: 2px 0; }
   .toc[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 6px; padding-bottom: 8px; }
 }
+
+/* Guide: tips, notes and warnings in coloured panels */
+.guide .admonition { margin: 16px 0; padding: 12px 16px 12px 46px; border-radius: 12px; position: relative;
+  background: var(--euca-soft); border: 1px solid #C3DACF; }
+.guide .admonition::before { position: absolute; left: 14px; top: 11px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800; font-size: .85rem; color: #fff; background: #4FA387; content: "\2713"; }
+.guide .admonition > p { margin: 4px 0; }
+.guide .admonition > ul { margin: 6px 0 2px; padding-left: 20px; }
+.guide .admonition-title { font-family: var(--head); font-weight: 700; color: var(--ink); margin: 0 0 2px !important; }
+.guide .admonition.note { background: var(--apricot-soft); border-color: #EBCDB6; }
+.guide .admonition.note::before { content: "i"; background: #D9814F; font-family: Georgia, serif; font-style: italic; }
+.guide .admonition.warning { background: #FBEFD5; border-color: #EED39A; }
+.guide .admonition.warning::before { content: "!"; background: #D99A2B; }
