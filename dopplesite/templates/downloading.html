@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Downloading BRB · BRB{% endblock %}
+{% block content %}
+<section class="page wrap narrow">
+  <h1>Your download is starting</h1>
+  <p class="lede">BRB for {{ label }} is downloading. If it doesn't start in a few seconds,
+    <a href="{{ file_url }}">click here to download it</a>.</p>
+  <h2>Next</h2>
+  <ol>
+    <li>Open the file you just downloaded (it's in your Downloads folder) and follow the installer.</li>
+    <li>BRB opens with a short setup guide: pick your webcam and record your first loop.</li>
+    <li>In your meeting app, choose <b>HappyHacks Virtual Camera</b> as your camera.</li>
+  </ol>
+  <p><a class="btn" href="{{ url_for('guide') }}">Read the setup guide</a>
+     {% if user %}<a class="btn btn-ghost" href="{{ url_for('account') }}">Your account</a>{% endif %}</p>
+  <p class="note"><a href="/">Back to BRB</a></p>
+  {# starts the download: the browser stays on this page, as a download doesn't replace it #}
+  <meta http-equiv="refresh" content="1;url={{ file_url }}">
+</section>
+{% endblock %}

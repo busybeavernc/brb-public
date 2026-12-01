@@ -211,7 +211,9 @@ def create_app() -> Flask:
         if platform not in releases.PLATFORMS:
             abort(404)
         if settings.flag('DOWNLOADS_REQUIRE_SIGNIN') and hhauth.enabled() and not g.user:
-            return redirect(url_for('hh_start', next=request.path), 303)
+            # back from signing in to a BRB page that starts the download - not straight to the file: a download
+            # leaves the browser on the last page it showed (the sign-in code page), which looked like a dead end
+            return redirect(url_for('hh_start', next=url_for('downloading', platform=platform)), 303)
         url, version = releases.link(platform)
         if not url:
             return render_template('message.html', title='Not ready yet',
@@ -223,6 +225,17 @@ def create_app() -> Flask:
         except Exception:   # noqa: BLE001 - counting must never stop a download
             log.exception('counting a download')
         return redirect(url, 302)
+
+    @app.route('/downloading/<platform>')
+    def downloading(platform):
+        """"Your download is starting": where signing in for a download lands. Starts the download itself (and has a
+        link in case it doesn't), then what to do next."""
+        if platform not in releases.PLATFORMS:
+            abort(404)
+        if settings.flag('DOWNLOADS_REQUIRE_SIGNIN') and hhauth.enabled() and not g.user:
+            return redirect(url_for('hh_start', next=request.path), 303)
+        return render_template('downloading.html', platform=platform, label=releases.PLATFORMS[platform]['label'],
+                               file_url=url_for('download', platform=platform))
 
     # ---------- Sign in with Happy Hacks ----------
     def callback_url():
