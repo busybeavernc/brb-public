@@ -31,7 +31,7 @@ class GuideToc(unittest.TestCase):
     def test_contents_panel_links_install_and_each_setting(self):
         html = self.c.get('/guide').get_data(as_text=True)
         self.assertIn('class="toc"', html)
-        for anchor in ('install-windows', 'install-mac', 'quick-start', 'set-mute', 'set-loop-length', 'set-voice'):
+        for anchor in ('install-windows', 'install-mac', 'quick-start', 'set-hide-share', 'set-loop-length', 'set-voice'):
             self.assertIn(f'href="#{anchor}"', html)
             self.assertIn(f'id="{anchor}"', html)
         self.assertLess(html.index('href="#install"'), html.index('href="#quick-start"'))

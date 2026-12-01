@@ -89,10 +89,10 @@ Record a fresh loop just before your meeting, or at least once a day. Clothes, l
 !!! tip "You can record during your meeting"
     As long as **HappyHacks Virtual Camera** (on a Mac, **OBS Virtual Camera**) is your camera in the meeting app, you can record a loop after the meeting has started. Your meeting sees you live the whole time, just sitting naturally.
 
-    We recommend staying live for the first few minutes, while people say hello and do introductions. Then mute your microphone in your meeting app and record your loop whenever it suits you.
+    We recommend staying live for the first few minutes, while people say hello and do introductions. Then record your loop whenever it suits you.
 
-!!! note "Mute in your meeting app, and use headphones"
-    BRB mutes your microphone only while the LOOP is on air, not while you record, so mute yourself in the meeting app first. The room check and recording voice play out loud: use headphones so your meeting's microphone doesn't pick them up.
+!!! note "Your microphone is muted while you record"
+    From the room check until the new loop is ready, BRB mutes your microphone, so neither its voice nor your room reaches the meeting. People still see you live. Headphones are still a good idea, so the voice doesn't fill your room.
 
 ### Before you record {#before-you-record}
 
@@ -182,7 +182,14 @@ The button wears the colour of where you're cutting *to*. **F9** works while you
 
 ### Your microphone {#mic}
 
-While the LOOP is on air, BRB **mutes your microphone** so nothing you say and no background noise goes out, and unmutes it the moment you cut back to LIVE. It only touches microphones that were unmuted, and if BRB is ever closed unexpectedly while muted, your mic is restored the next time it starts. Turn it off in [Settings → Privacy](#set-mute).
+While the LOOP is on air, BRB **mutes your microphone** so nothing you say and no background noise goes out, and unmutes it the moment you cut back to LIVE. It also mutes it while you record a loop, and for a moment whenever BRB plays a sound (a voice line or chime), so the meeting never hears BRB.
+
+It only touches microphones that were unmuted, and if BRB is ever closed unexpectedly while muted, your mic is restored the next time it starts.
+
+**If your microphone gets turned back on** while the LOOP is on air (in your computer's settings, or with a headset button), BRB mutes it again within a couple of seconds and asks what you'd like. **Keep it muted** is the default.
+
+!!! warning "Unmuting on the LOOP"
+    To play a recorded talk on purpose, choose **Accept Risk and Unmute in LOOP**, or press **Unmute mic** in the status bar. While the LOOP plays, the meeting thinks you're away, so anything your microphone picks up goes out to everyone. It applies just this once: muting again or going LIVE ends it, and BRB asks again next time.
 
 ### Watermark {#watermark}
 
@@ -372,9 +379,6 @@ Your free time left or license status. **License key…** applies a key; **EULA*
 
 ### Privacy & watermark {#set-privacy-watermark}
 
-#### Mute my microphone while the LOOP is on air {#set-mute}
-On by default. See [Your microphone](#mic).
-
 #### Hide BRB's windows from screen sharing {#set-hide-share}
 On by default. Viewers of a screen share see what's behind BRB's windows. Turn it off if you want to share or screenshot BRB itself.
 
@@ -418,8 +422,7 @@ A voice talks you through the room check and the recording. Pick a **Voice** and
 #### Chime on cuts {#set-chime}
 A soft chime when you cut to LOOP or back to LIVE.
 
-!!! note "Use headphones"
-    Through speakers, your meeting's microphone may pick the chime up.
+BRB mutes your microphone while the chime plays, so the meeting doesn't hear it.
 
 #### Check before each recording {#set-room-check}
 The [camera and room check](#room-check). Switched on and off from the check itself.
