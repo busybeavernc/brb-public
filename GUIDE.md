@@ -397,7 +397,7 @@ The [camera and room check](#room-check). Switched on and off from the check its
 
 ### Hotkeys {#set-hotkeys}
 
-Shows your cut and view keys (**F9** and **F10** by default). On a Mac, **Open settings** opens Input Monitoring. To change the keys, edit `hotkey` and `view_hotkey` in the [settings file](#settings-file).
+Shows your cut and view keys (**F9** and **F10** by default). On a Mac, **Open settings** opens Input Monitoring.
 
 ### Camera {#set-camera}
 
@@ -413,10 +413,6 @@ Shows whether the HappyHacks Virtual Camera is installed, with **Install** to ad
 ### Updates {#set-updates}
 
 Your version, **Check now**, and **Restart to update** when an update is ready. See [Updates](#updates).
-
-### Settings file {#settings-file}
-
-`config.json` in the data folder (`%APPDATA%\BRB` or `~/Library/Application Support/BRB`). Useful fields: `camera_name`, `output_camera` (`auto`/`brb`/`obs`), `width`/`height`/`fps`, `loop_seconds`, `hold_still_seconds`, `return_prompt_seconds`, `crossfade_ms`, `overlay_opacity`, `hotkey`, `view_hotkey` (pynput format, e.g. `"<ctrl>+<alt>+l"`), `mute_mic_on_loop`, `loop_badge`, `hide_from_screen_share`, `auto_update`. Quit BRB before editing it.
 
 ## Troubleshooting {#troubleshooting}
 
@@ -442,4 +438,4 @@ Allow **Input Monitoring** for BRB (see [Mac](#install-mac)); after an update, s
 
 ### The HappyHacks Virtual Camera {#virtual-camera}
 
-A small DirectShow camera filter (64- and 32-bit) installed in `C:\ProgramData\BRB`, built from [softcam](https://github.com/tshino/softcam) (MIT) with its own name and ID, so it never clashes with OBS or other virtual cameras. The installer adds it, and BRB installs or updates it by itself when needed (Windows asks for permission). On Windows BRB always uses it, never OBS, unless you set `output_camera` to `obs`.
+A small DirectShow camera filter (64- and 32-bit) installed in `C:\ProgramData\BRB`, built from [softcam](https://github.com/tshino/softcam) (MIT) with its own name and ID, so it never clashes with OBS or other virtual cameras. The installer adds it, and BRB installs or updates it by itself when needed (Windows asks for permission). On Windows BRB always uses it, never OBS.
