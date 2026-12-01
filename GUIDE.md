@@ -264,9 +264,9 @@ Select one and click **Use**, then cut to it like a loop. An image counts as LOO
 
 ![The BRB card on air](/static/guide/brb-card.jpg)
 
-**Zoom, Teams and Meet can hide a picture with no person in it.** Their background blur and virtual backgrounds replace everything that isn't a person, so a card or empty-room photo can come out blurred or replaced. Images like that are marked **no person** and BRB warns you before you use one. The fix is a picture with you in it: a camera shot or loop still, with a **"Be right back" banner** on it.
+**Zoom, Teams and Meet can hide a picture with no person in it.** Their background blur and virtual backgrounds replace everything that isn't a person, so a card or empty-room photo can come out blurred or replaced. Images like that are marked **no person** and BRB warns you before you use one. The fix is a picture with you in it: a camera shot or loop still. Turn on the [watermark](#watermark) so people know you've stepped away; it sits on you, so background effects leave it alone. (*Add → "Be right back" banner* puts a larger banner across your chest instead.)
 
-![A "Be right back" banner on a still of you](/static/guide/banner.jpg)
+![A loop still of you on air, with the BRB watermark](/static/guide/still-watermark.jpg)
 
 ## The Mini Bar {#mini-bar}
 
