@@ -619,3 +619,4 @@ code.hash { font-size: .78rem; background: none; padding: 0; }
 .guide .admonition.note::before { content: "i"; background: #D9814F; font-family: Georgia, serif; font-style: italic; }
 .guide .admonition.warning { background: #FBEFD5; border-color: #EED39A; }
 .guide .admonition.warning::before { content: "!"; background: #D99A2B; }
+.guide .admonition.note { font-size: inherit; color: var(--text); text-align: left; }   /* not the site's small .note text */

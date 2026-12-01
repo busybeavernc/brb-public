@@ -63,6 +63,9 @@ Pick your real camera under **Webcam** in the right panel. Virtual cameras (BRB'
 
 Press **Record loop (R)**. BRB [checks your camera and room](#room-check), lets you [pick the loop length](#loop-length), then a voice talks you through a 90-second recording: hold still, move naturally, come back to where you started. See [Recording a loop](#recording).
 
+!!! tip "Tip"
+    Record just before a meeting, or even during one once the hellos are done. See [When to record](#when-to-record).
+
 ### 4. Pick the virtual camera in your meeting app {#qs-meeting-camera}
 
 In Zoom, Teams, Meet or Webex, open the video settings and choose **HappyHacks Virtual Camera** (on a Mac, **OBS Virtual Camera**). Your meeting now sees whatever BRB has **ON AIR**: your live camera by default.
@@ -78,6 +81,18 @@ In Zoom, Teams, Meet or Webex, open the video settings and choose **HappyHacks V
 That's it. The rest of this guide covers each part in more detail.
 
 ## Recording a loop {#recording}
+
+### When to record {#when-to-record}
+
+Record a fresh loop just before your meeting, or at least once a day. Clothes, lighting and your room change through the day, and a fresh loop keeps your cuts seamless.
+
+!!! tip "You can record during your meeting"
+    As long as **HappyHacks Virtual Camera** (on a Mac, **OBS Virtual Camera**) is your camera in the meeting app, you can record a loop after the meeting has started. Your meeting sees you live the whole time, just sitting naturally.
+
+    We recommend staying live for the first few minutes, while people say hello and do introductions. Then mute your microphone in your meeting app and record your loop whenever it suits you.
+
+!!! note "Mute in your meeting app, and use headphones"
+    BRB mutes your microphone only while the LOOP is on air, not while you record, so mute yourself in the meeting app first. The room check and recording voice play out loud: use headphones so your meeting's microphone doesn't pick them up.
 
 ### Before you record {#before-you-record}
 
