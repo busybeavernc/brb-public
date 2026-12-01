@@ -197,7 +197,8 @@ def create_app() -> Flask:
 
     @app.route('/guide')
     def guide():
-        return render_template('guide.html', guide_html=_md_html('GUIDE.md'), title='Setup guide', promo_video=True,
+        return render_template('guide.html', guide_html=_md_html('GUIDE.md'), toc=_md_toc('GUIDE.md'),
+                               title='Setup guide', promo_video=True,
                                lede='Everything about installing and using BRB.')
 
     @app.route('/terms')
@@ -540,5 +541,12 @@ def _md_html(name):
         text = text.split('\n', 1)[1] if text.startswith('<p align="center">') else text   # the logo is in the page header
         if text.lstrip().startswith('# '):   # the page has its own title
             text = text.lstrip().split('\n', 1)[1]
-        _md[name] = (mtime, markdown.markdown(text, extensions=['tables', 'sane_lists', 'toc', 'fenced_code']))
+        md = markdown.Markdown(extensions=['tables', 'sane_lists', 'toc', 'fenced_code', 'attr_list'])
+        _md[name] = (mtime, md.convert(text), md.toc_tokens)
     return _md[name][1]
+
+
+def _md_toc(name):
+    """The headings of a Markdown file (after _md_html), as nested {id, name, children} for a table of contents."""
+    _md_html(name)
+    return _md.get(name, (None, None, []))[2]

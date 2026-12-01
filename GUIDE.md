@@ -4,107 +4,83 @@
 
 It's meant for short, courteous breaks, not for faking attendance or getting around attendance checks, identity checks, exams or any meeting where your live presence is required; see the [EULA](https://brb.happyhacks.io/eula).
 
+## Install {#install}
 
-**Download: [brb.happyhacks.io](https://brb.happyhacks.io/)** (picks the right file for your Windows PC or Mac), or grab a file from the [latest release](https://github.com/busybeavernc/brb-public/releases/latest).
+**Download: [brb.happyhacks.io](https://brb.happyhacks.io/)** picks the right file for your Windows PC or Mac. No account is needed. You can also grab a file from the [latest release](https://github.com/busybeavernc/brb-public/releases/latest).
 
+### Windows {#install-windows}
 
-## Install
+1. Download **BRBSetup.exe** and run it. No admin rights needed. It adds a Start-menu entry, an optional desktop shortcut, and an uninstall entry in *Settings → Apps*.
+2. If Windows shows *"Windows protected your PC"*, click **More info → Run anyway** (see [Code signing](#code-signing)).
+3. The installer adds the **HappyHacks Virtual Camera**; Windows asks for permission once. OBS Studio is not needed.
+4. BRB opens with the **Setup Guide**: carry on with the [Quick start](#quick-start).
 
-1. Download **BRBSetup.exe** from the [latest release](https://github.com/busybeavernc/brb-public/releases/latest) and run it. No admin rights needed. It adds a Start-menu entry, an optional desktop shortcut, and an uninstall entry in *Settings → Apps*.
-2. BRB opens with a short **setup guide**:
-    1. **Add the HappyHacks Virtual Camera** (the installer does this; Windows asks for permission once).
-    2. **Choose your webcam.**
-    3. **Record your first loop.**
-    4. **Pick "HappyHacks Virtual Camera" as your camera** in your meeting app.
+Your loops, images and settings live in `%APPDATA%\BRB` and are kept if you uninstall.
 
-You can reopen the guide any time from the *Setup guide* button. OBS Studio is not needed.
+### Mac {#install-mac}
 
-Your loops and settings live in `%APPDATA%\BRB` and are kept if you uninstall. A copy run from its own folder that already contains `config.json` or `loops\` (as earlier versions did) keeps using that folder.
-
-### Mac
-1. Download the Mac disk image from the [latest release](https://github.com/busybeavernc/brb-public/releases/latest): **BRB-mac-arm64.dmg** for Apple Silicon (M1 or newer) or **BRB-mac-x86_64.dmg** for Intel Macs. Open it and drag **BRB** onto **Applications**.
+1. Download the Mac disk image: **BRB-mac-arm64.dmg** for Apple Silicon (M1 or newer) or **BRB-mac-x86_64.dmg** for Intel Macs. Open it and drag **BRB** onto **Applications**.
 2. The first time, macOS says BRB *"can't be opened because Apple cannot check it for malicious software"*, because the app isn't notarized by Apple yet. Click **OK**, go to *System Settings → Privacy & Security*, scroll down and click **Open Anyway**, then open it again and choose **Open**. On macOS 14 or older, **right-click → Open** also works. A Terminal fallback: `xattr -dr com.apple.quarantine /Applications/BRB.app`.
 3. Allow the **camera** when macOS asks.
-4. **OBS Studio is needed on a Mac.** BRB sends your picture through the free OBS Virtual Camera, because a Mac camera driver of our own needs a paid Apple developer certificate. The setup guide checks whether OBS and its camera are installed. If they aren't, it has a **Download OBS Studio** button ([obsproject.com/download](https://obsproject.com/download)) and walks you through the one-time steps:
+4. **OBS Studio is needed on a Mac.** BRB sends your picture through the free OBS Virtual Camera, because a Mac camera driver of our own needs a paid Apple developer certificate. The Setup Guide checks whether OBS and its camera are installed. If they aren't, it has a **Download OBS Studio** button ([obsproject.com/download](https://obsproject.com/download)) and walks you through the one-time steps:
     1. Install OBS Studio 30 or newer.
     2. Open OBS, click **Start Virtual Camera**, and allow the camera extension in *System Settings → General → Login Items & Extensions → Camera Extensions*.
     3. Click **Stop Virtual Camera** and quit OBS. You don't need to open it again.
-5. In your meeting app's video settings, choose **OBS Virtual Camera**. Keep OBS's own virtual camera stopped while BRB is running.
-6. **Allow BRB on your Mac.** The setup guide has a page for this. It shows a ✓ for each permission once it's on, and its buttons open the right Settings page:
-    - **Camera** (*Privacy & Security → Camera*): turn on BRB. macOS usually asks the first time it starts.
-    - **Input Monitoring** (*Privacy & Security → Input Monitoring*): this lets the hotkeys work while your meeting app is in front. Turn on BRB; if it isn't listed, click **+** and pick it from Applications. When macOS offers **Quit & Reopen**, accept, or use the guide's **Reopen BRB** button. On most Mac keyboards the hotkeys are **fn+F9** and **fn+F10**.
+5. **Allow BRB on your Mac.** The Setup Guide has a page for this. It shows a ✓ for each permission once it's on, and its buttons open the right Settings page:
+    - **Camera** (*Privacy & Security → Camera*): turn on BRB.
+    - **Input Monitoring** (*Privacy & Security → Input Monitoring*): lets the hotkeys work while your meeting app is in front. Turn on BRB; if it isn't listed, click **+** and pick it from Applications. When macOS offers **Quit & Reopen**, accept, or use the guide's **Reopen BRB** button. On most Mac keyboards the hotkeys are **fn+F9** and **fn+F10**.
     - **OBS camera extension** (*General → Login Items & Extensions → Camera Extensions*): from step 4.
+6. In your meeting app, choose **OBS Virtual Camera**. Keep OBS's own virtual camera stopped while BRB is running.
 
-   BRB isn't signed by Apple yet, so macOS can treat an update as a new app and ask again. If the hotkeys stop working after an update, switch Input Monitoring off and on for BRB.
+BRB isn't signed by Apple yet, so macOS can treat an update as a new app and ask again. If the hotkeys stop working after an update, switch Input Monitoring off and on for BRB.
 
-On a Mac, the microphone is silenced by setting the input volume to 0 while the LOOP is on air, then setting it back. Loops and settings live in `~/Library/Application Support/BRB`. Updates install themselves the same way as on Windows, as long as BRB runs from *Applications* and not from the disk image. Hiding from screen sharing uses macOS's "don't share this window" setting; some recent screen-capture methods may still show the window.
+On a Mac, the microphone is silenced by setting the input volume to 0 while the LOOP is on air, then setting it back. Loops and settings live in `~/Library/Application Support/BRB`. Hiding from screen sharing uses macOS's "don't share this window" setting; some recent screen-capture methods may still show the window.
 
-### Text size
-On a Mac, text follows the system's standard size. *Settings → Text size* (or **Ctrl/Cmd +** and **Ctrl/Cmd −**, with **Ctrl/Cmd 0** to reset) makes it smaller or larger in every window, from 85% to 175%.
+### Updates {#updates}
 
-### Starting up
-Loading the AI model and opening the webcam takes a few seconds, so a splash screen with the logo shows what's happening until the window opens.
+A little while after it opens, BRB checks for a newer version in the background and downloads it, without slowing anything down. The update installs the next time you open BRB (a small progress window shows for a few seconds), or straight away with *Settings → Updates → Restart to update*. An update never interrupts you while the LOOP is on air or a recording is running. On a Mac, updates install themselves as long as BRB runs from *Applications* and not from the disk image.
 
-### Updates
-A little while after it opens, BRB checks for a newer version in the background and downloads it, without slowing anything down. The update installs the next time you open BRB (a small progress window shows for a few seconds, then BRB opens), or straight away with *Settings → Updates → Restart to update*. *Settings → Updates → Check now* checks manually. An update never interrupts you while the LOOP is on air or a recording is running.
+### Code signing (Windows) {#code-signing}
 
-### Code signing (self-signed)
-Release files are signed with a self-signed certificate (`doppleganger-publisher.cer` is attached to each release). Windows only trusts it on PCs that choose to: tick *Trust the BRB publisher on this PC* in the installer, and Windows asks you to confirm. Other PCs still see the SmartScreen "unknown publisher" prompt (**More info → Run anyway**). A commercial code-signing certificate would remove that prompt everywhere; the build already supports one, so just swap the secrets.
+Release files are signed with a self-signed certificate (`doppleganger-publisher.cer` is attached to each release). Windows only trusts it on PCs that choose to: tick *Trust the BRB publisher on this PC* in the installer, and Windows asks you to confirm. Other PCs still see the SmartScreen "unknown publisher" prompt (**More info → Run anyway**).
 
-## The window
+## Quick start {#quick-start}
 
-| Area | What it does |
-|---|---|
-| **Toolbar** | *Settings*, *Setup Guide*, and *View*: Normal or Mini Bar, larger / smaller text. |
-| **LIVE / LOOP** | What your meeting sees right now. LIVE is green, LOOP is apricot. The preview shows it too: a pulsing **ON AIR** sign and a border in the same colour. While recording, the badge turns red with the time (● REC 0:42 / 1:30). |
-| **Sync** | How seamless a cut would be right now (green = in sync). |
-| **Cut button** | **Tap:** cut immediately (hard cut). **Hold:** BRB waits and cuts by itself the moment you're in sync; let go first to cancel. The button wears the colour of where you're cutting *to*. |
-| **Mini Bar (F10) / Record loop (R)** | Switch to the Mini Bar; record a new loop (see below). |
-| **Webcam** | Pick which camera is your live feed (virtual cameras are never offered). |
-| **Loops** | Your loop library: thumbnails, names (*Rename*), *Use*, *Delete*. BRB adjusts the loop's brightness and colour to your room's light right now (*Settings → Match the loop to the room's lighting*, on by default; your live picture is never changed), so a cut doesn't jump if the light has changed since you recorded. A ⚠ appears when the difference is too big for that (a much darker or brighter room, very different light). |
-| **Mini Bar** (*View → Mini Bar*) | A compact always-on-top window to park beside your meeting: just the preview, as large as it fits, with the ON AIR sign, a small **Cut** button and **Full view** under it, and the sync meter along the bottom. Outlines are drawn bolder here. Drag it by the BRB mark (or the picture); *Full view*, **F10** or **M** brings the window back. |
-| **Settings** | License, text size, privacy, crossfade, guides, outlines, overlay strength, **recording length (60-600 s, default 90)**, the camera, updates. |
+About five minutes from install to your first break.
 
-**Optional BRB watermark:** the *BRB Watermark* switch (in the main window, or *Settings → Watermark*) adds a "BRB · Be right back" watermark to what your meeting sees, only while the LOOP is on air. It's off by default; turn it on if your organizer asks for it, or if you prefer people to know you've stepped away. While you're LIVE the preview shows it faintly: drag it to move it and scroll over it to resize it (*Settings → Watermark* also has a size slider and a reset). Keep it on you, low on your chest say: meeting apps' background blur and virtual backgrounds replace everything that isn't you, including a watermark in a corner.
+### 1. Follow the Setup Guide {#qs-setup-guide}
 
-**Hidden from screen sharing:** BRB's windows (main, mini bar, setup, settings) are excluded from screen capture. When you share your screen, viewers see what's behind them. This also hides them from your own screenshots. Turn it off in *Settings → Privacy*.
+![The Setup Guide on first start](/static/guide/setup-guide.jpg)
 
-**Silence while on the LOOP:** loops never contain sound, since BRB only handles video. While the LOOP is on air, BRB also **mutes your microphone** at the Windows level, so nothing you say or no background noise goes out, and unmutes it the moment you cut back to live. It only touches microphones that were unmuted, and if the app is ever closed unexpectedly while muted, your mic is restored the next time it starts. Turn it off in *Settings → Privacy*.
+BRB opens with a short Setup Guide: check the virtual camera, choose your webcam and record your first loop. Reopen it any time with **Setup Guide** in the toolbar. Loading the AI model and opening the webcam takes a few seconds the first time, so a splash screen shows what's happening.
 
-## Hotkeys (work while your meeting app is in front)
+### 2. Choose your webcam {#qs-webcam}
 
-| Key | Action |
-|---|---|
-| **F9** | **Tap** = cut now. **Hold** = cut when in sync |
-| **F10** | Switch between the full window and the Mini Bar |
-| **P** | Rehearse cut (in BRB's window) |
-| Space | Same as F9 (tap/hold), while the BRB window is focused |
-| R | Record a loop; press again (or Esc) to **cancel** a recording in progress. Nothing is saved |
-| M | Same as F10, while a BRB window is focused |
-| K / C | Next webcam / calibrate the room (optional) |
-| E | End the recording now (final stretch) |
-| O | Show or hide the live (green) and loop (apricot) **outlines** |
-| G / M | Show or hide guides / switch to the mini bar |
+Pick your real camera under **Webcam** in the right panel. Virtual cameras (BRB's own, OBS's) are never offered, so BRB can't end up filming itself. If no webcam is found, BRB says so and keeps working; plug one in and pick it from the list.
 
-The tray icon (by the clock) has the same commands, plus a webcam picker and Install/Remove camera.
+### 3. Record your first loop {#qs-record}
 
-## Finding you in the picture (no setup)
+Press **Record loop (R)**. BRB [checks your camera and room](#room-check), lets you [pick the loop length](#loop-length), then a voice talks you through a 90-second recording: hold still, move naturally, come back to where you started. See [Recording a loop](#recording).
 
-BRB uses **AI person detection** (Google's MediaPipe selfie segmentation, the kind of model video-call apps use for background blur) to find you in every frame. It needs no setup, works in any room and with any webcam, and copes with lighting changes. The mask is snapped to real edges in the picture (guided filter, plus GrabCut for the start-pose silhouette), so hair and shoulders get a clean outline.
+### 4. Pick the virtual camera in your meeting app {#qs-meeting-camera}
 
-*Settings → Calibrate room* is still there as an optional fallback, and is used automatically only if the AI model can't run on a PC. Lean or step slowly to the side the banner asks for while it learns what the empty room looks like.
+In Zoom, Teams, Meet or Webex, open the video settings and choose **HappyHacks Virtual Camera** (on a Mac, **OBS Virtual Camera**). Your meeting now sees whatever BRB has **ON AIR**: your live camera by default.
 
-## Free time and license keys
-- **Free:** every computer gets **30 minutes of LOOP time** in total. The clock runs only while the LOOP is on air; the live camera, recording loops and everything else are never limited.
-- **Running out:** when 5 minutes are left, BRB tells you (out loud and in a note on top of your meeting) and switches from the Mini Bar to the full window. When the free time runs out while your LOOP is on air, you aren't cut off mid-meeting: the preview gets a pulsing red outline, and you have time to get a license key or cut back to LIVE yourself. In the last minute BRB turns on the face guide and cuts back to LIVE the moment you're in sync, so nobody sees a jump.
-- **No connection:** the LOOP needs the internet to go on air. If the connection drops while it's on air, it stays on until you cut back to LIVE.
-- **Unlimited:** a license key from [brb.happyhacks.io/license](https://brb.happyhacks.io/license): **$6.99/month billed yearly** ($83.88) or **$9.99 month to month**. Both renew automatically; cancel any time on your account page to stop the next renewal. All payments are final: no refunds or partial refunds. **Holiday special:** order the annual plan by December 31 and your first year is **$4.99/month** ($59.88).
-- **Applying a key:** click **Get License Key** (or *Settings → License key…*), paste the key, click **Apply**. A key works on one computer; to move it to a new one, contact support.
-- **Internet:** BRB checks your free time or license with brb.happyhacks.io, so the LOOP needs an internet connection.
+### 5. Step away and come back {#qs-cut}
 
-## Recording a loop
+- **Leaving:** press **F9** (or the **Cut to LOOP** button). The meeting sees your loop and your microphone is muted.
+- **Coming back:** sit where you were, then **hold F9**. BRB cuts back to LIVE by itself the moment you're lined up, so nobody sees a jump. A tap cuts immediately.
 
-When you press **Record** (button, **R** or the tray menu), a short *Before you record* card lists what to expect first:
+**Tip:** for the smoothest return, turn on [Edges](#edges) in the Overlay view and scroll to zoom into your face while you line up.
+
+That's it. The rest of this guide covers each part in more detail.
+
+## Recording a loop {#recording}
+
+### Before you record {#before-you-record}
+
+When you press **Record** (button, **R** or the tray menu), a short *Before you record* card lists what makes a good loop:
+
 - Sit the way you will in the meeting.
 - Hold still for the first 10 seconds.
 - Keep movement subtle and natural: blink, breathe, nod slightly, glance at your screen.
@@ -112,52 +88,366 @@ When you press **Record** (button, **R** or the tray menu), a short *Before you 
 - Come back to the start pose for the last 10 seconds.
 - Keep the room the same.
 
-Press **Continue** (or **R** again). BRB then waits while you get comfortable: when you're ready, press **Enter** or **Space** (or the **Start recording** button) and the countdown begins. You can turn the card off with *Don't show this again* or in Settings.
+Turn the card off with *Don't show this again* or in [Settings](#set-recording-tips).
 
-**Spoken guidance:** a voice talks you through the recording: getting ready, the countdown, when to hold still, when to relax, halfway, when to return to your starting position, and when you're done. Turn it on or off, and pick the voice, in *Settings → Voice* (or with the switch on the tips card). *Settings → Voice* can also play a soft chime when you cut to LOOP or back to LIVE; use headphones for that, as a meeting microphone may pick it up from speakers. While a new loop is being stitched, a small progress window appears and cuts are paused for a moment.
+### Camera and room check {#room-check}
 
-| Time (default 90 s; *Settings → Recording*: 60-600 s) | What you'll see | What to do |
+![Checking your camera and room](/static/guide/room-check.jpg)
+
+Next, BRB looks at your picture for a few seconds, and a voice tells you what it's checking:
+
+- **You're in view**: your face is found.
+- **Lighting**: not too dark, washed out, or lit from behind.
+- **Camera height**: the camera roughly at eye level, not looking up your nose or down on your head.
+- **Distance and framing**: not too close or too far, head and shoulders in the picture.
+- **Nothing moving behind you**: no people, pets or screens moving in the background, because they'd repeat in the loop.
+
+Each row turns green once it's fine, and recording starts by itself when everything is. If the framing is off, **Zoom to me** or **Adjust by hand** fixes it with [Meeting zoom](#meeting-zoom) instead of moving the camera. **Record anyway** skips the rest; untick *Check before each recording* to skip the check altogether.
+
+### Loop length {#loop-length}
+
+![Getting ready, with the loop length slider](/static/guide/loop-length.jpg)
+
+While BRB waits for you to get comfortable, a **Loop length** slider sits on the picture: 1 to 10 minutes in 30-second steps, 1 min 30 s by default. Longer loops repeat less often, so they're harder to spot in a long break. When you're ready, press **Enter** or **Space** (or **Start recording**) and the countdown begins. The length is remembered, and *Settings → Recording* has it too.
+
+### While recording {#while-recording}
+
+![Recording: hold still for the start pose](/static/guide/recording.jpg)
+
+| Time (90 s loop) | What you'll see | What to do |
 |---|---|---|
-| Getting ready | "Get comfortable – press Enter or Space when you're ready" | Take your time; press Enter or Space |
+| Getting ready | "Get comfortable – press Enter or Space when you're ready" | Take your time; set the loop length |
 | 3 s countdown | "Get in your start pose" | Settle into a comfortable, centered position |
 | 0–10 s | **HOLD STILL** + movement meter | No big head or body movement; this becomes the loop's first frame and your silhouette |
 | 10–80 s | "Recording – move naturally" | Look at the screen, nod, blink, look like you're listening |
 | 80–90 s | "Step back into your silhouette" + first-frame thumbnail + **Match %** | Line up with the silhouette and copy your starting expression; it **glows green** when you're back. Hold still |
 
-The app finds the frame in the final seconds that best matches the first, ends the loop there, and adds a few motion-matched bridge frames if needed, so the restart is invisible. The loop starts at its first frame the first time you cut to it, then keeps playing in the background, so later cuts pick it up wherever it is.
+The badge shows **● REC** with the time. Press **R** again or **Esc** to cancel (nothing is saved), or **E** to end early and go straight to the final stretch.
 
-## Name alerts (Beta, Windows, optional)
+**Spoken guidance:** a voice talks you through it: getting ready, the countdown, when to hold still, when to relax, halfway, when to return to your starting position, and when you're done. Pick the voice or turn it off in [Settings → Voice](#set-voice).
 
-*Beta: may miss names or react to similar-sounding words, especially with background noise or several people talking. Use* Send feedback *next to the switch to tell us how it works for you.*
+### How the loop is made {#stitching}
 
-Stepping away while your loop runs? Turn on **Settings → Name alerts** (or the *Name alerts* step of the setup guide), and enter the names people use for you, separated by commas: for example *Jim, Jimmy, Jim Smith*. If a name is unusual, type it the way it sounds.
+BRB writes the loop while you record, so it's ready a moment after you finish. It finds the frame in the final seconds that best matches the first, ends the loop there, and adds a few motion-matched bridge frames if needed, so the restart is invisible. A small progress window shows while that happens and cuts are paused for a moment.
 
-While the LOOP is on air, BRB listens to your meeting for those names. When someone says one, a window pops up on top of everything with what they said (for example *"Jim, can you walk us through the numbers?"*, marked **Question for you** when it sounds like one), your taskbar button flashes, and an alert sound repeats until you're back. Press **F9** or **Go LIVE** to return, or **Dismiss**. The window never appears in screen shares.
+The loop starts at its first frame the first time you cut to it, then keeps playing in the background, so later cuts pick it up wherever it is. Loops never contain sound.
 
-- **Sensitivity:** *Normal* alerts only when the speech model confirms it heard your name, so "gym" doesn't set off "Jim". *High* alerts on every possible match; *Low* needs a clearer match.
-- **Test: say your name** listens to your microphone for 6 seconds and shows what it heard.
-- **Private by design:** it only listens while the loop is on air, holds at most the last 10 seconds of meeting audio in memory (never saved or sent), and only turns the moment around your name into text. Everything runs on your computer.
-- Your own voice isn't part of it: BRB listens to what your PC plays, which is the other participants.
+### Your loops {#loops}
 
-## Before you cut
+The **Loops** list in the right panel shows each loop with a thumbnail: **Use** picks the one that goes on air, **Rename** and **Delete** do what they say. A ⚠ means the room's light has changed too much since that loop was recorded for BRB to [match it](#set-light-match); record a new one.
 
-- **Before the first cut**, the loop's start pose shows as a soft apricot shape with your green outline on top (with outlines on). Line them up ("In start pose – cut is seamless"), then cut, or just *hold* F9 and let BRB cut when you're there. The white silhouette appears only while recording.
-- **After that**, the preview shows the off-air feed faded over the on-air one: the loop while you're LIVE, your camera while the LOOP is on air. Line up until the green border appears, or hold F9.
-- **Outlines** (O, or the switch under the sync meter): a green line traces you live and an apricot line traces the loop. When the two lines sit on top of each other, the cut is seamless.
-- **Preview views**: the switch at the top (or *View → Preview*) picks **Overlay** (the loop faded over your camera, the default and best for lining up), **Side by side** (LOOP left, LIVE right) or **Stacked** (LOOP above, LIVE below). **ON AIR** marks whichever the meeting sees, and the Mini Bar follows your choice.
-- **Auto-crop**: one click crops the preview to you with a little room around (click again for the whole picture; *View → Crop* has fixed sizes). It's the preview only: the meeting always gets your whole picture.
-- **Controls panel**: the panel icon at the top right (or **Ctrl+\\**) hides the panel to give the picture the whole window; the cut button and main shortcuts then sit on the picture.
-- **Face guide** (Beta: works best facing the camera in even light): the loop's eyes, nose and mouth and yours, with a hint to line them up - while you're LIVE and while the LOOP is on air (to come back seamlessly). Not shown in the Mini Bar, where it's too small to read.
-- **Green glow**: when a cut would be seamless, a green glow appears around you - the same signal as at the end of recording a loop - in the full window and the Mini Bar.
-- **Rehearse cut** (**P**, or the button under the cut button): plays the cut in the preview exactly as the meeting would see it - lighting match, watermark and all - then goes back to normal. Nothing changes on air.
-- **Blur background** switch (on by default): softens the room behind you in the preview so you stand out and it's less distracting. Turn it off to see the room sharp. It only changes your preview; the meeting still sees your camera (or loop) as usual.
+## Cutting in a meeting {#cutting}
 
-## The HappyHacks Virtual Camera
+![The main window, LIVE and in sync](/static/guide/main-window.jpg)
 
-A small DirectShow camera filter (64- and 32-bit) installed in `C:\ProgramData\BRB`, built from [softcam](https://github.com/tshino/softcam) (MIT) with its own name and ID, so it never clashes with OBS or other virtual cameras.
+### LIVE and LOOP {#live-loop}
 
-Meeting apps and browsers list it as **HappyHacks Virtual Camera**. The installer adds it, and BRB installs or updates it by itself when needed (Windows asks for permission). On Windows BRB always uses it, never OBS, unless you set `output_camera` to `obs`. Your meeting app can select it any time. Whenever the BRB app isn't running (not started yet, or quit), the camera shows a neutral dark **"Camera starting…"** picture. It's deliberately generic, because meeting participants can see it, and it's never a frozen frame of you. To make sure the camera always has a real picture, turn on *Settings → Start BRB when Windows starts*; it opens minimized.
+The badge at the top of the right panel says what your meeting sees right now: **LIVE** (green) or **LOOP** (apricot). The preview shows it too, with a pulsing **ON AIR** sign and a border in the same colour.
 
-## Settings file
+### The cut button and F9 {#cut-button}
 
-`config.json` in the data folder. Useful fields: `camera_name`, `output_camera` (`auto`/`brb`/`obs`), `width`/`height`/`fps`, `loop_seconds`, `hold_still_seconds`, `return_prompt_seconds`, `crossfade_ms`, `overlay_opacity`, `hotkey`, `view_hotkey` (pynput format, e.g. `"<ctrl>+<alt>+l"`), `mute_mic_on_loop`, `loop_badge`, `hide_from_screen_share`, `auto_update`.
+- **Tap** (button, **F9**, or **Space** while BRB is in front): cut immediately.
+- **Hold**: BRB waits and cuts by itself the moment you're in sync; let go first to cancel.
+
+The button wears the colour of where you're cutting *to*. **F9** works while your meeting app is in front.
+
+### The sync meter {#sync}
+
+**Sync** shows how seamless a cut would be right now. Green means you're lined up with the loop. See [Lining up](#lining-up) for help getting there.
+
+### Rehearse a cut {#rehearse}
+
+**P** (or the button under the cut button) plays the cut in the preview exactly as the meeting would see it, lighting match, watermark and all, then goes back to normal. Nothing changes on air.
+
+### Your microphone {#mic}
+
+While the LOOP is on air, BRB **mutes your microphone** so nothing you say and no background noise goes out, and unmutes it the moment you cut back to LIVE. It only touches microphones that were unmuted, and if BRB is ever closed unexpectedly while muted, your mic is restored the next time it starts. Turn it off in [Settings → Privacy](#set-mute).
+
+### Watermark {#watermark}
+
+![The LOOP on air, with the BRB watermark](/static/guide/loop-on-air.jpg)
+
+The **BRB Watermark** switch adds a "BRB · Be right back" watermark to what your meeting sees, only while the LOOP (or an image) is on air. It's off by default; turn it on if your organizer asks for it, or if you prefer people to know you've stepped away. While you're LIVE the preview shows it faintly: drag it to move it and scroll over it to resize it. Keep it on you, low on your chest say: meeting apps' background blur and virtual backgrounds replace everything that isn't you, including a watermark in a corner.
+
+## Lining up {#lining-up}
+
+![Not lined up yet: the loop (apricot) and you (green) are apart, and Sync is low](/static/guide/lineup-overlay.jpg)
+
+To come back without a jump, sit where you were in the loop. BRB shows you where that is.
+
+### Start pose and overlay {#start-pose}
+
+Before the first cut, the loop's start pose shows as a soft apricot shape with your green outline on top. After that, the preview shows the off-air feed faded over the on-air one: the loop while you're LIVE, your camera while the LOOP is on air. Line up until the border turns green ("In sync – cut is seamless"), or just hold F9.
+
+### Outlines {#outlines}
+
+![Outlines only](/static/guide/outlines.jpg)
+
+**Outlines** (O, or the switch in the panel): a green line traces you live and an apricot line traces the loop. When the two lines sit on top of each other, the cut is seamless.
+
+### Guides and head frame {#guides}
+
+![Guides only: the loop's head frame, eye level and face centre](/static/guide/guides.jpg)
+
+**Guides** (G) draw the loop's **head frame** (brackets around where your head was), its **eye level** and **face centre**, plus a light grid. Put your head back inside the frame with your eyes on the line. The frame turns green when you're there.
+
+### Edges: the finest line-up {#edges}
+
+![Edges in the Overlay view](/static/guide/edges.jpg)
+
+**Edges** (Beta; the switch in the panel) shows you as a few strong lines instead of the outlines: your outline, and on your head the hairline, face outline, eyes and glasses. The loop's lines are soft apricot; yours are coloured by how far each is from the loop's: faded white = **on it**, yellow = **close**, red = **off**. Lines on your head count most in the Sync score, since a head that jumps is what people notice. The *Picture* slider sets how much of you shows behind the lines.
+
+**For the most seamless cuts, use Edges with the Overlay view and zoom into your face.** Outlines only follow your silhouette; Edges also show your hairline, eyes and glasses, so you can match the tilt and turn of your head. Scroll over the preview to [zoom in](#preview-zoom) (BRB keeps your face in the middle) and line up until your lines turn faded white, then hold F9.
+
+![Edges and zoom together: nearly there](/static/guide/edges-zoom.jpg)
+
+### Green glow {#green-glow}
+
+When a cut would be seamless, a green glow appears around you, the same signal as at the end of recording, in the full window and the Mini Bar.
+
+### Blur background {#blur}
+
+On by default: softens the room behind you in the preview so you stand out. It only changes your preview; the meeting still sees your camera (or loop) as usual.
+
+### Preview display {#preview-views}
+
+The switch at the top (or *View → Preview Display*) picks how the preview shows the LOOP and LIVE pictures. **ON AIR** marks whichever the meeting sees, and the Mini Bar follows your choice.
+
+#### Overlay {#view-overlay}
+The default and the best for lining up: the off-air picture faded over the on-air one, as in the pictures above. *Settings → [Overlay strength](#set-overlay)* sets how strongly it shows.
+
+#### Side by side {#view-side}
+
+![Side by side: the loop's start pose on the left, live on the right](/static/guide/side-by-side.jpg)
+
+LOOP on the left, LIVE on the right (*Side by side (horizontal)* in the View menu). Handy on a wide window.
+
+#### Stacked {#view-stacked}
+
+![Stacked: the loop above, live below](/static/guide/stacked.jpg)
+
+LOOP above, LIVE below (*Side by side (vertical)* in the View menu). Handy when the window is tall and narrow.
+
+### Zooming the preview {#preview-zoom}
+
+![Scroll to zoom: BRB zooms around your face](/static/guide/preview-zoom.jpg)
+
+Scroll over the preview (or **+** / **−**) to zoom in on yourself; BRB zooms around the face guide, so your face stays in the middle. **Esc** shows the whole picture again. This changes the preview only: the meeting always gets the whole picture.
+
+### Auto-crop {#autocrop}
+
+![Auto-crop: the preview cropped to you](/static/guide/autocrop.jpg)
+
+**Auto-crop** crops the preview to you with a little room around it; click again for the whole picture (*View → Crop* has fixed sizes). Preview only, like zooming.
+
+### Meeting zoom {#meeting-zoom}
+
+![Meeting zoom: before and after Zoom to me](/static/guide/meeting-zoom.jpg)
+
+*View → Meeting zoom* changes what the **meeting** sees, live and on the LOOP alike: **Zoom to me** frames you automatically, **Adjust framing…** lets you set it by hand, **Off** shows the whole picture. Useful when the camera is too far away. Buttons, text and messages in BRB's window stay their normal size.
+
+### Focus dot {#focus-dot}
+
+*View → Focus dot* puts a small dot on your desktop. Look at it while recording; it comes back to the same spot when you use that loop, so your eyes are where they were, and it turns green when a cut would be seamless. Drag it anywhere. It's never shown in screen sharing.
+
+### Beta helpers {#beta}
+
+- **Face guide**: the loop's eyes, nose and mouth and yours, with a hint to line them up. Works best facing the camera in even light.
+- **Edges**: see [Edges: the finest line-up](#edges).
+- **Alignment Assist**: helps line the meeting's picture up at a cut.
+
+## Images instead of a loop {#images}
+
+![The Images gallery](/static/guide/images-gallery.jpg)
+
+Sometimes a still picture is better than a loop: you're leaving for longer, or you'd rather people know you've stepped away. The **Images** gallery under the Loops list holds:
+
+- **BRB card**: a ready-made "Be right back" card (built in).
+- **Upload**: any picture of your own (*Add → Upload an image…*).
+- **Camera shot**: a photo from your webcam after a 3-second countdown.
+- **Loop still**: a frame from the selected loop.
+- **Banner**: a "Be right back" banner on the selected image.
+
+Select one and click **Use**, then cut to it like a loop. An image counts as LOOP time, the [watermark](#watermark) works the same way, your mic is muted, and blur is turned off.
+
+![The BRB card on air](/static/guide/brb-card.jpg)
+
+**Zoom, Teams and Meet can hide a picture with no person in it.** Their background blur and virtual backgrounds replace everything that isn't a person, so a card or empty-room photo can come out blurred or replaced. Images like that are marked **no person** and BRB warns you before you use one. The fix is a picture with you in it: a camera shot or loop still, with a **"Be right back" banner** on it.
+
+![A "Be right back" banner on a still of you](/static/guide/banner.jpg)
+
+## The Mini Bar {#mini-bar}
+
+![The Mini Bar](/static/guide/mini-bar.jpg)
+
+A compact always-on-top window to park beside your meeting: just the preview, with the ON AIR sign, a small **Cut** button, **Full view**, and the sync meter along the bottom. **F10** (or **M**, or *View → Mini Bar*) switches between it and the full window.
+
+- **Move it**: drag the BRB mark or the picture.
+- **Resize it**: drag an edge or corner. It keeps its shape and remembers its size.
+
+## The main window {#window}
+
+| Area | What it does |
+|---|---|
+| **Toolbar** | *Settings*, *Setup Guide*, *View* (preview display, overlay options, Meeting zoom, Mini Bar, text size), the preview view switch, your free time or license. |
+| **Preview** | Your camera and loop, with the ON AIR sign, outlines, guides and sync. Scroll to zoom. |
+| **LIVE / LOOP badge** | What the meeting sees right now; **● REC** with the time while recording. |
+| **Sync** | How seamless a cut would be right now. |
+| **Switches** | Outlines, Guides, BRB Watermark, Blur background (and Beta helpers when turned on). |
+| **Cut button** | Tap to cut now, hold to cut when in sync. |
+| **Record loop (R) / Mini Bar (F10)** | Record a new loop; switch to the Mini Bar. |
+| **Webcam** | Which camera is your live feed. |
+| **Loops** | Your loops: *Use*, *Rename*, *Delete*. |
+| **Images** | The BRB card, uploads, camera shots and loop stills: *Add*, *Use*, *Rename*, *Delete*. |
+
+![The panel hidden: the picture gets the whole window](/static/guide/panel-hidden.jpg)
+
+The panel icon at the top right (or **Ctrl+\\**) hides the right panel to give the picture the whole window; the cut button and main shortcuts then sit on the picture. The tray icon (by the clock) has the main commands too, plus a webcam picker and Install/Remove camera.
+
+**Hidden from screen sharing:** BRB's windows are excluded from screen capture, so when you share your screen viewers see what's behind them. This also hides them from your own screenshots. Turn it off in [Settings → Privacy](#set-hide-share).
+
+## Hotkeys {#hotkeys}
+
+**F9** and **F10** work while your meeting app is in front (on a Mac, **fn+F9** / **fn+F10**, with [Input Monitoring](#install-mac) allowed). The others work while a BRB window is focused.
+
+| Key | Action |
+|---|---|
+| **F9** | **Tap** = cut now. **Hold** = cut when in sync |
+| **F10** | Switch between the full window and the Mini Bar |
+| Space | Same as F9 |
+| M | Same as F10 |
+| R | Record a loop; press again (or Esc) to cancel a recording |
+| E | End the recording now (final stretch) |
+| P | Rehearse a cut |
+| O | Show or hide the outlines |
+| G | Show or hide the guides |
+| + / − / Esc | Zoom the preview in / out / whole picture |
+| K | Next webcam |
+| C | Calibrate the room (optional) |
+| Ctrl/Cmd + / − / 0 | Larger / smaller / reset text |
+
+## Free time and license keys {#license}
+
+- **Free:** every computer gets **30 minutes of LOOP time** in total. The clock runs only while the LOOP (or an image) is on air; the live camera, recording loops and everything else are never limited.
+- **Running out:** when 5 minutes are left, BRB tells you (out loud and in a note on top of your meeting) and switches from the Mini Bar to the full window. When the free time runs out while your LOOP is on air, you aren't cut off mid-meeting: the preview gets a pulsing red outline, and you have time to get a license key or cut back to LIVE yourself. In the last minute BRB turns on the face guide and cuts back to LIVE the moment you're in sync, so nobody sees a jump.
+- **Unlimited:** a license key from [brb.happyhacks.io/license](https://brb.happyhacks.io/license): **$6.99/month billed yearly** ($83.88) or **$9.99 month to month**. Both renew automatically; cancel any time on your account page to stop the next renewal. All payments are final: no refunds or partial refunds. **Holiday special:** order the annual plan by December 31 and your first year is **$4.99/month** ($59.88).
+- **Applying a key:** click **Get License Key** (or [Settings → License](#set-license)), paste the key, click **Apply**. A key works on one computer; to move it, use your account page or contact support.
+- **Internet:** BRB checks your free time or license with brb.happyhacks.io, so the LOOP needs an internet connection to go on air. If the connection drops while it's on air, it stays on until you cut back to LIVE.
+
+## Settings {#settings}
+
+![Settings](/static/guide/settings.jpg)
+
+Open **Settings** in the toolbar. Settings are grouped in sections you can open and close.
+
+### Text size {#set-text-size}
+
+Makes text smaller or larger in every BRB window, from 85% to 175%. Also **Ctrl/Cmd +** and **Ctrl/Cmd −**, with **Ctrl/Cmd 0** to reset. On a Mac, text starts at the system's standard size.
+
+### License & help {#set-license-help}
+
+#### License {#set-license}
+Your free time left or license status. **License key…** applies a key; **EULA** and **Privacy Policy** open those pages. **Link this computer to my account** shows this computer on [your account page](https://brb.happyhacks.io/account), where you can move your key to a new computer yourself.
+
+#### Help {#set-help}
+**Contact support**, **Open log folder** (for sending a log to support) and **Setup guide (online)**, this page.
+
+### Privacy & watermark {#set-privacy-watermark}
+
+#### Mute my microphone while the LOOP is on air {#set-mute}
+On by default. See [Your microphone](#mic).
+
+#### Hide BRB's windows from screen sharing {#set-hide-share}
+On by default. Viewers of a screen share see what's behind BRB's windows. Turn it off if you want to share or screenshot BRB itself.
+
+#### Send crash reports automatically {#set-crash}
+Only technical details of an error (no video, pictures or files). Off: BRB asks first.
+
+#### Watermark {#set-watermark}
+Show the BRB watermark to the meeting while the LOOP is on air, with a **Size** slider and **Reset position and size**. See [Watermark](#watermark).
+
+### Cuts & preview {#set-cuts-preview}
+
+#### Crossfade {#set-crossfade}
+A soft 0.3 s crossfade on cuts. Off = hard cut.
+
+#### Match the loop to the room's lighting {#set-light-match}
+On by default. Adjusts the loop's brightness and colour to how your room looks now (your live picture is never changed), so a cut doesn't jump if the light has changed since you recorded.
+
+#### Alignment guides {#set-guides}
+Show the [guides](#guides) in the preview (G).
+
+#### Outlines {#set-outlines}
+Show the live and loop [outlines](#outlines) (O).
+
+#### Scene change warning {#set-scene-warning}
+Warns if the camera, the background or your clothes changed since the loop was recorded, so you know to record a new one.
+
+#### Recording tips {#set-recording-tips}
+Show the [Before you record](#before-you-record) card before each recording.
+
+#### Overlay strength {#set-overlay}
+How strongly the off-air feed shows over the on-air one in the Overlay view.
+
+### Recording & voice {#set-recording-voice}
+
+#### Loop length {#set-loop-length}
+60–600 seconds, default 90. Also on the [loop length slider](#loop-length) before each recording.
+
+#### Spoken guidance {#set-voice}
+A voice talks you through the room check and the recording. Pick a **Voice** and **Play sample** to hear it.
+
+#### Chime on cuts {#set-chime}
+A soft chime when you cut to LOOP or back to LIVE. Use headphones: through speakers, your meeting's microphone may pick it up.
+
+#### Check before each recording {#set-room-check}
+The [camera and room check](#room-check). Switched on and off from the check itself.
+
+### Hotkeys {#set-hotkeys}
+
+Shows your cut and view keys (**F9** and **F10** by default). On a Mac, **Open settings** opens Input Monitoring. To change the keys, edit `hotkey` and `view_hotkey` in the [settings file](#settings-file).
+
+### Camera {#set-camera}
+
+#### Finding you in the picture {#set-finding-you}
+BRB uses **AI person detection** (Google's MediaPipe selfie segmentation, the kind of model video-call apps use for background blur) to find you in every frame. It needs no setup, works in any room and with any webcam, and copes with lighting changes. **Calibrate room** is an optional fallback, used automatically only if the AI model can't run on a PC: lean or step slowly to the side the banner asks for while it learns what the empty room looks like.
+
+#### Start BRB when Windows starts {#set-startup}
+Opens BRB minimized when you sign in, so your meeting app always gets a real picture from the virtual camera.
+
+#### Virtual camera {#set-virtual-camera}
+Shows whether the HappyHacks Virtual Camera is installed, with **Install** to add or repair it (on a Mac: OBS Virtual Camera, with **Get OBS Studio**). See [The HappyHacks Virtual Camera](#virtual-camera).
+
+### Updates {#set-updates}
+
+Your version, **Check now**, and **Restart to update** when an update is ready. See [Updates](#updates).
+
+### Settings file {#settings-file}
+
+`config.json` in the data folder (`%APPDATA%\BRB` or `~/Library/Application Support/BRB`). Useful fields: `camera_name`, `output_camera` (`auto`/`brb`/`obs`), `width`/`height`/`fps`, `loop_seconds`, `hold_still_seconds`, `return_prompt_seconds`, `crossfade_ms`, `overlay_opacity`, `hotkey`, `view_hotkey` (pynput format, e.g. `"<ctrl>+<alt>+l"`), `mute_mic_on_loop`, `loop_badge`, `hide_from_screen_share`, `auto_update`. Quit BRB before editing it.
+
+## Troubleshooting {#troubleshooting}
+
+### The meeting shows "Camera starting…" {#camera-starting}
+
+BRB isn't running. The virtual camera shows a neutral dark picture whenever BRB is closed: deliberately generic, never a frozen frame of you. Open BRB, or turn on [Start BRB when Windows starts](#set-startup).
+
+### My camera isn't in the meeting app {#camera-missing}
+
+Choose **HappyHacks Virtual Camera** (Windows) or **OBS Virtual Camera** (Mac). If it isn't listed, open *Settings → Camera* and click **Install**, then restart the meeting app.
+
+### No webcam found {#no-webcam}
+
+BRB keeps running without one and says so. Plug in a webcam and pick it under **Webcam**. If BRB seems stuck, send your log to support (*Settings → Help → Open log folder*).
+
+### The cut isn't seamless {#not-seamless}
+
+Hold F9 instead of tapping, and use the [outlines and guides](#lining-up). If the room has changed (light, background, clothes), record a new loop.
+
+### Hotkeys don't work on a Mac {#mac-hotkeys}
+
+Allow **Input Monitoring** for BRB (see [Mac](#install-mac)); after an update, switch it off and on again.
+
+### The HappyHacks Virtual Camera {#virtual-camera}
+
+A small DirectShow camera filter (64- and 32-bit) installed in `C:\ProgramData\BRB`, built from [softcam](https://github.com/tshino/softcam) (MIT) with its own name and ID, so it never clashes with OBS or other virtual cameras. The installer adds it, and BRB installs or updates it by itself when needed (Windows asks for permission). On Windows BRB always uses it, never OBS, unless you set `output_camera` to `obs`.

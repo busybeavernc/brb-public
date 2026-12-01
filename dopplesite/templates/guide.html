@@ -2,11 +2,80 @@
 {% block title %}{{ title }} · BRB{% endblock %}
 {% block content %}
 {% from "_promo.html" import promo with context %}
-<section class="page wrap narrow guide">
-  <h1>{{ title }}</h1>
-  <p class="lede">{{ lede }}{% if not legal %} <a href="/#download">Download BRB here.</a>{% endif %}</p>
-  {% if promo_video %}{{ promo(extra="promo-guide") }}{% endif %}
-  {% if not legal %}{% import "_it_request.html" as itr with context %}{{ itr.work_box() }}{% endif %}
-  {{ guide_html|safe }}
-</section>
+{% macro toc_items(items, depth) %}
+  <ul class="toc-l{{ depth }}">
+  {% for h in items %}
+    {% if h.children and depth < 2 %}
+    <li><details{% if loop.first and depth == 0 %} open{% endif %}>
+      <summary><a href="#{{ h.id }}">{{ h.name|safe }}</a></summary>
+      {{ toc_items(h.children, depth + 1) }}
+    </details></li>
+    {% else %}
+    <li><a href="#{{ h.id }}">{{ h.name|safe }}</a>{% if h.children and depth >= 2 %}{{ toc_items(h.children, depth + 1) }}{% endif %}</li>
+    {% endif %}
+  {% endfor %}
+  </ul>
+{% endmacro %}
+{% set entries = (toc[0].children if toc and toc|length == 1 and toc[0].level == 1 else toc) if toc else [] %}
+<div class="{% if entries %}wrap guide-layout{% else %}page wrap narrow{% endif %}">
+  {% if entries %}
+  <aside class="toc-panel">
+    <details class="toc" id="toc" open>
+      <summary>Contents</summary>
+      <nav aria-label="Guide contents">{{ toc_items(entries, 0) }}</nav>
+    </details>
+  </aside>
+  {% endif %}
+  <section class="{% if entries %}page guide-main {% endif %}guide">
+    <h1>{{ title }}</h1>
+    <p class="lede">{{ lede }}{% if not legal %} <a href="/#download">Download BRB here.</a>{% endif %}</p>
+    {% if promo_video %}{{ promo(extra="promo-guide") }}{% endif %}
+    {% if not legal %}{% import "_it_request.html" as itr with context %}{{ itr.work_box() }}{% endif %}
+    {{ guide_html|safe }}
+  </section>
+</div>
+{% if entries %}
+<script nonce="{{ csp_nonce() }}">
+(function () {
+  var toc = document.getElementById('toc');
+  if (window.matchMedia('(max-width: 900px)').matches) toc.open = false;   // phones: start folded
+  var links = Array.prototype.slice.call(toc.querySelectorAll('a[href^="#"]'));
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); })
+                   .filter(Boolean);
+  var panel = toc.parentElement;
+  function openTo(a) {                       // unfold the sections that hold this link, fold the others
+    var keep = [];
+    for (var el = a.parentElement; el && el !== toc; el = el.parentElement)
+      if (el.tagName === 'DETAILS') { el.open = true; keep.push(el); }
+    toc.querySelectorAll('nav details[open]').forEach(function (d) { if (keep.indexOf(d) < 0) d.open = false; });
+    var r = a.getBoundingClientRect(), p = panel.getBoundingClientRect();   // keep it in view in the panel
+    if (r.top < p.top + 40 || r.bottom > p.bottom - 20) panel.scrollTop += r.top - p.top - p.height / 3;
+  }
+  var current = null;
+  function spy() {
+    var top = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].getBoundingClientRect().top < 120) top = heads[i]; else break;
+    }
+    var a = top ? byId[top.id] : null;
+    if (a === current) return;
+    if (current) current.classList.remove('here');
+    current = a;
+    if (a) { a.classList.add('here'); openTo(a); }
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  spy();
+  links.forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.matchMedia('(max-width: 900px)').matches) toc.open = false;
+    });
+  });
+  document.querySelectorAll('.guide-main img').forEach(function (img) {   // a picture opens full size
+    img.addEventListener('click', function () { window.open(img.src, '_blank'); });
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}
