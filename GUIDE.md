@@ -201,6 +201,10 @@ Before the first cut, the loop's start pose shows as a soft apricot shape with y
 
 ![Edges and zoom together: nearly there](/static/guide/edges-zoom.jpg)
 
+![Lined up: the lines turn faded white, the green glow and border appear, and Sync reads 100%](/static/guide/edges-lined-up.jpg)
+
+Lined up: your lines sit on the loop's and fade to white, a green glow appears around you, the border turns green and **Sync** reads 100%. A cut now is seamless.
+
 ### Green glow {#green-glow}
 
 When a cut would be seamless, a green glow appears around you, the same signal as at the end of recording, in the full window and the Mini Bar.
