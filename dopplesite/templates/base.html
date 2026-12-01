@@ -105,7 +105,7 @@
     <h2 id="dl-title">Download BRB</h2>
     <p class="dl-for" id="dl-for">Free to try: {{ free_label_text() }} of LOOP time per computer.</p>
     <div class="dl-actions">
-      <a class="btn big" id="dl-go" href="{{ url_for('download', platform='windows') }}">Download for Windows</a>
+      <a class="btn big" id="dl-go" href="{{ url_for('downloading', platform='windows') }}">Download for Windows</a>
       <form method="dialog"><button class="btn secondary" value="cancel">Cancel</button></form>
     </div>
     <p class="note">By downloading, you agree to the <a href="{{ url_for('eula') }}">End User License Agreement</a>
@@ -113,7 +113,7 @@
       Then follow the <a href="{{ url_for('guide') }}">setup guide</a>.</p>
     {% import "_it_request.html" as itr with context %}{{ itr.work_box(compact=True) }}
     <p class="dl-other">Other computers:
-      {% for key, p in platforms.items() %}{% if dl.available[key] %}<a href="{{ url_for('download', platform=key) }}" data-platform="{{ key }}">{{ p.label }} ({{ p.detail }}{% if dl.sizes[key] %}, {{ dl.sizes[key] }} MB{% endif %})</a>{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}</p>
+      {% for key, p in platforms.items() %}{% if dl.available[key] %}<a href="{{ url_for('downloading', platform=key) }}" data-platform="{{ key }}">{{ p.label }} ({{ p.detail }}{% if dl.sizes[key] %}, {{ dl.sizes[key] }} MB{% endif %})</a>{% if not loop.last %} · {% endif %}{% endif %}{% endfor %}</p>
   </dialog>
   <script nonce="{{ csp_nonce() }}">
   (function () {
@@ -136,7 +136,7 @@
     var go = document.getElementById("dl-go"), forEl = document.getElementById("dl-for");
     if (key && have[key]) {
       var p = labels[key];
-      go.href = "/download/" + key;
+      go.href = "/get-started/" + key;
       go.textContent = "Download for " + (key === "windows" ? "Windows" : "Mac (" + p.detail.replace(/ \(.*\)/, "") + ")");
       forEl.textContent = (key === "windows" ? "" : "Mac · ") + p.detail + (sizes[key] ? " · " + sizes[key] + " MB" : "") + ". " + forEl.textContent;
     } else {

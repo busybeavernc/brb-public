@@ -567,3 +567,7 @@ code.hash { font-size: .78rem; background: none; padding: 0; }
 .co-suggest li.by { padding: 6px 14px 8px; text-align: right; font-size: .72rem; color: var(--muted); border-top: 1px solid var(--line); }
 .co-lines .disc dt, .co-lines .disc dd { color: var(--apricot); font-weight: 600; }
 .co-lines .disc small { display: block; font-weight: 400; font-size: .78rem; color: var(--euca-soft); }
+
+/* Getting started (after a Download button) */
+.gs-steps { padding-left: 1.3em; margin: 0 0 18px; }
+.gs-steps li { margin: 0 0 12px; line-height: 1.55; }

@@ -1,20 +1,36 @@
 {% extends "base.html" %}
-{% block title %}Downloading BRB · BRB{% endblock %}
+{% block title %}Getting started · BRB{% endblock %}
 {% block content %}
 <section class="page wrap narrow">
+  <p class="eyebrow">Getting started</p>
   <h1>Your download is starting</h1>
-  <p class="lede">BRB for {{ label }} is downloading. If it doesn't start in a few seconds,
-    <a href="{{ file_url }}">click here to download it</a>.</p>
-  <h2>Next</h2>
-  <ol>
-    <li>Open the file you just downloaded (it's in your Downloads folder) and follow the installer.</li>
-    <li>BRB opens with a short setup guide: pick your webcam and record your first loop.</li>
-    <li>In your meeting app, choose <b>HappyHacks Virtual Camera</b> as your camera.</li>
+  <p class="lede">BRB for {{ p.label }} ({{ p.detail }}) is on its way to your Downloads folder. If it doesn't start in a
+    few seconds, <a href="{{ file_url }}">click here to download it</a>.</p>
+
+  <h2>Set up BRB in a few minutes</h2>
+  <ol class="gs-steps">
+  {% if platform == 'windows' %}
+    <li><b>Install it.</b> Open <b>BRBSetup.exe</b> from your Downloads folder and follow the installer. If Windows shows
+      "Windows protected your PC", click <b>More info → Run anyway</b>. When Windows asks, allow the
+      <b>HappyHacks Virtual Camera</b>: it's how your meeting app sees BRB.</li>
+  {% else %}
+    <li><b>Install it.</b> Open the file from your Downloads folder and drag BRB into Applications.</li>
+    <li><b>Add the camera.</b> On a Mac, BRB sends your picture through the free OBS Virtual Camera: install
+      <a href="https://obsproject.com/download" rel="noopener">OBS Studio</a> and start its virtual camera once. BRB's setup
+      guide walks you through it.</li>
+  {% endif %}
+    <li><b>Follow the setup guide.</b> BRB opens with a short guide: pick your webcam, then record your first loop. BRB
+      checks your camera, lighting and seat first and tells you if anything needs fixing.</li>
+    <li><b>Choose BRB in your meeting app.</b> In Zoom, Teams, Google Meet or any other meeting app, pick
+      <b>{{ 'HappyHacks Virtual Camera' if platform == 'windows' else 'OBS Virtual Camera' }}</b> as your camera.</li>
+    <li><b>Step away.</b> Press <b>CUT TO LOOP</b> (or F9) before you step away, and cut back to LIVE when you return.</li>
   </ol>
-  <p><a class="btn" href="{{ url_for('guide') }}">Read the setup guide</a>
-     {% if user %}<a class="btn btn-ghost" href="{{ url_for('account') }}">Your account</a>{% endif %}</p>
-  <p class="note"><a href="/">Back to BRB</a></p>
-  {# starts the download: the browser stays on this page, as a download doesn't replace it #}
+
+  <p class="note">Free to try: {{ free_label_text() }} of LOOP time per computer, no account needed.</p>
+  <p><a class="btn" href="{{ url_for('guide') }}">Read the full setup guide</a>
+     {% if user %}<a class="btn secondary" href="{{ url_for('account') }}">Your account</a>{% endif %}</p>
+  <p class="note">Need help? <a href="{{ url_for('support_page') }}">Contact support</a> · <a href="/">Back to BRB</a></p>
+  {# starts the download: a download doesn't replace this page, so it stays up with the steps #}
   <meta http-equiv="refresh" content="1;url={{ file_url }}">
 </section>
 {% endblock %}

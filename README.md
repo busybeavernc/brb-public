@@ -11,7 +11,7 @@ This repository holds BRB's public [releases](https://github.com/busybeavernc/br
 A small Flask app, set up like happyhacks.io and zipzip:
 - `/`: download page. Picks the right file for the visitor's computer and counts downloads.
 - `/guide`: [GUIDE.md](GUIDE.md).
-- **Sign in with Happy Hacks** (`/auth/happyhacks`): one account for every Happy Hacks app. Optionally require it to download (`DOWNLOADS_REQUIRE_SIGNIN=1`).
+- **Sign in with Happy Hacks** (`/auth/happyhacks`): one account for every Happy Hacks app. Downloads never need it.
 - `/admin`: the latest release with download counts, and **Update website**, which pulls this repository from GitHub and restarts the site.
 
 ### First-time setup on the CloudPanel server

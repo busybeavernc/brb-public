@@ -139,7 +139,7 @@ def create_app() -> Flask:
         return render_template('index.html', release=rel, available=releases.available(), free_label=free_label(),
                                price=square.price_text(), early_price=square.price_text(square.early_price_cents()),
                                sizes={p: releases.size_mb(p) for p in releases.PLATFORMS},
-                               need_signin=settings.flag('DOWNLOADS_REQUIRE_SIGNIN') and not g.user and hhauth.enabled())
+                               need_signin=False)     # downloads are free: never behind a sign-in
 
     @app.route('/email/unsubscribe', methods=['GET', 'POST'])
     def email_unsubscribe():
@@ -210,10 +210,7 @@ def create_app() -> Flask:
     def download(platform):
         if platform not in releases.PLATFORMS:
             abort(404)
-        if settings.flag('DOWNLOADS_REQUIRE_SIGNIN') and hhauth.enabled() and not g.user:
-            # back from signing in to a BRB page that starts the download - not straight to the file: a download
-            # leaves the browser on the last page it showed (the sign-in code page), which looked like a dead end
-            return redirect(url_for('hh_start', next=url_for('downloading', platform=platform)), 303)
+        # Free download: no sign-in, ever (the old DOWNLOADS_REQUIRE_SIGNIN setting is ignored on purpose)
         url, version = releases.link(platform)
         if not url:
             return render_template('message.html', title='Not ready yet',
@@ -226,15 +223,14 @@ def create_app() -> Flask:
             log.exception('counting a download')
         return redirect(url, 302)
 
-    @app.route('/downloading/<platform>')
+    @app.route('/downloading/<platform>')      # (url_for uses the route registered first, i.e. the lower one)
+    @app.route('/get-started/<platform>')
     def downloading(platform):
-        """"Your download is starting": where signing in for a download lands. Starts the download itself (and has a
-        link in case it doesn't), then what to do next."""
+        """Every Download button lands here: "Getting started" - it starts the download itself (with a link in case it
+        doesn't) and says what to do next, so the visitor isn't left on the page they clicked from."""
         if platform not in releases.PLATFORMS:
             abort(404)
-        if settings.flag('DOWNLOADS_REQUIRE_SIGNIN') and hhauth.enabled() and not g.user:
-            return redirect(url_for('hh_start', next=request.path), 303)
-        return render_template('downloading.html', platform=platform, label=releases.PLATFORMS[platform]['label'],
+        return render_template('downloading.html', platform=platform, p=releases.PLATFORMS[platform],
                                file_url=url_for('download', platform=platform))
 
     # ---------- Sign in with Happy Hacks ----------

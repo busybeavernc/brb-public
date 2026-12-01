@@ -96,7 +96,7 @@
   <div class="all" id="all">
     {% for key, p in platforms.items() %}
       <a class="btn secondary{% if not available[key] %} missing{% endif %}" data-platform="{{ key }}"
-         href="{{ url_for('download', platform=key) }}"{% if not available[key] %} title="Coming soon" aria-disabled="true"{% endif %}>
+         href="{{ url_for('downloading', platform=key) }}"{% if not available[key] %} title="Coming soon" aria-disabled="true"{% endif %}>
         {{ p.label }} <small>{{ p.detail }}{% if sizes[key] %} · {{ sizes[key] }} MB{% endif %}</small></a>
     {% endfor %}
   </div>
@@ -184,7 +184,7 @@
       <p>Any time, on your <a href="{{ url_for('account') }}">account page</a>. Cancelling stops the next renewal, and your
         key keeps working until the end of the month or year you've paid for.</p></details>
     <details><summary>Are any features still being improved?</summary>
-      <p>Yes: <b>Name alerts</b> and <b>Edges</b> work well for many people, but not for every face, room or microphone.
+      <p>Yes: <b>Edges</b> works well for many people, but not for every face or room.
         They're provided as-is: we welcome feedback (use <i>Send feedback</i> in Settings) but can't promise fixes on a
         schedule.</p></details>
     <details><summary>What is Edges?</summary>
@@ -194,7 +194,7 @@
         the <i>Picture</i> slider sets how much of you shows behind the lines. <i>Guide lines</i> (the loop's eye level,
         head and chin; the eye line turns green when your eyes are on it) and a <i>Grid</i> work in every view.</p></details>
     <details><summary>Can I get a closer look while lining up?</summary>
-      <p>Scroll on the preview (or the Mini Bar) to zoom in on the spot under the pointer, or press + and -. Esc goes back
+      <p>Scroll on the preview (or the Mini Bar) to zoom in, centred on your face, or press + and -. Esc goes back
         to the whole picture. It only changes what you see in BRB - never what your meeting sees.</p></details>
     <details><summary>What if a payment fails?</summary>
       <p>We email you a link to pay (you can use a different card and save it for future renewals), and your key keeps
@@ -240,7 +240,7 @@
   }
   var forEl = document.getElementById("for"), btn = document.getElementById("main-btn"), note = document.getElementById("main-note");
   function offer(key, title, sub) {
-    btn.href = "/download/" + key;
+    btn.href = "/get-started/" + key;
     btn.innerHTML = title + " <small>" + sub + "</small>";
     btn.hidden = false;
   }

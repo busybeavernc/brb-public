@@ -86,7 +86,7 @@ class SiteTests(Base):
         self.assertIn('not</b> for faking attendance', page)
         self.assertIn('/eula', page)
         self.assertIn('Latest version 0.1.30', page)
-        self.assertIn('/download/windows', page)
+        self.assertIn('/get-started/windows', page)
         self.assertIn('Sign in', page)
         self.assertIn('Download Free', page)
         self.assertIn('id="dl-modal"', page)
@@ -161,14 +161,12 @@ class SiteTests(Base):
         r = self.sign_in_with_hh({'id': 'hh2', 'name': 'X', 'email': 'x@example.com', 'email_verified': True}, '//evil.test')
         self.assertEqual(r.headers['Location'], '/')
 
-    def test_signin_required_setting(self):
-        with mock.patch.dict(os.environ, {'DOWNLOADS_REQUIRE_SIGNIN': '1'}):
+    def test_download_never_needs_sign_in(self):
+        with mock.patch.dict(os.environ, {'DOWNLOADS_REQUIRE_SIGNIN': '1'}):   # an old setting: ignored
             r = self.c.get('/download/windows')
-            self.assertEqual(r.status_code, 303)
-            self.assertIn('/auth/happyhacks', r.headers['Location'])
-            self.assertIn('Sign in with Happy Hacks to download', self.c.get('/').get_data(as_text=True))
-            self.sign_in_with_hh({'id': 'hh3', 'name': 'Sam', 'email': 's@example.com', 'email_verified': True})
-            self.assertEqual(self.c.get('/download/windows').status_code, 302)
+            self.assertEqual(r.status_code, 302)
+            self.assertNotIn('/auth/happyhacks', r.headers['Location'])
+            self.assertNotIn('Sign in with Happy Hacks to download', self.c.get('/').get_data(as_text=True))
 
 
 class AdminTests(Base):
